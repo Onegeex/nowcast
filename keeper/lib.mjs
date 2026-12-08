@@ -47,7 +47,8 @@ export function loadMarkets() {
 }
 
 export function loadIdl() {
-  const p = path.join(ROOT, "target/idl/nowcast.json");
+  let p = path.join(ROOT, "target/idl/nowcast.json");
+  if (!fs.existsSync(p)) p = path.join(ROOT, "web/public/idl/nowcast.json");
   if (!fs.existsSync(p)) throw new Error(`missing ${p}; run anchor build first`);
   return JSON.parse(fs.readFileSync(p, "utf8"));
 }
