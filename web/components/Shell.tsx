@@ -11,6 +11,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <>
       <header className="nav">
+        <Link href="/portfolio" className="pill">Portfolio</Link>
         <Link href="/" className="brand">
           <strong>
             NOW<span>CAST</span>

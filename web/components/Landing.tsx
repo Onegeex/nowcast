@@ -1,6 +1,5 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import marketsDoc from "@/data/markets.json";
@@ -10,12 +9,8 @@ import { useConnection } from "@solana/wallet-adapter-react";
 import { countdown, fmtPct } from "@/lib/math";
 import { flagEmoji, heatHex, type Country } from "@/lib/types";
 import { HowItWorks } from "./HowItWorks";
+import { InflationGlobe } from "./InflationGlobe";
 import { Num } from "./Num";
-
-const WorldMap = dynamic(() => import("./WorldMap").then((m) => m.WorldMap), {
-  ssr: false,
-  loading: () => <div className="map-skel" />,
-});
 
 const cents = centroids as { iso3: string; iso2: string }[];
 const iso2 = new Map(cents.map((c) => [c.iso3, c.iso2]));
@@ -101,7 +96,7 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
             </div>
           </div>
         </div>
-        <WorldMap countries={countries} />
+        <InflationGlobe countries={countries} />
       </section>
 
       <div className="tape" aria-hidden>

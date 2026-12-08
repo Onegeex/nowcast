@@ -50,6 +50,8 @@ export type OnchainIndex = {
   settled: number;
   oracle: string;
   guardian: string;
+  oiLong: number;
+  oiShort: number;
 };
 
 export type OnchainPosition = {
@@ -386,13 +388,21 @@ async function readWith(
   const indexAcc = await program.account.index.fetch(indexKey);
   const cfg = await program.account.config.fetch(configPda());
   const rungs: LadderRung[] = [];
+  const strikeKeys = Array.from({ length: count }, (_, id) => strikePda(indexKey, id));
+  const strikeInfos = await provider.connection.getMultipleAccountsInfo(strikeKeys);
   for (let id = 0; id < count; id++) {
-    const strikeKey = strikePda(indexKey, id);
-    const strike = await program.account.strike.fetch(strikeKey);
+    const info = strikeInfos[id];
+    if (!info) continue;
+    const strike = program.coder.accounts.decode("strike", info.data) as {
+      strikePrice: { toString(): string };
+      yesReserve: { toString(): string };
+      noReserve: { toString(): string };
+    };
     const yes = num(strike.yesReserve);
     const no = num(strike.noReserve);
     let yesShares = 0;
     let noShares = 0;
+    const strikeKey = strikeKeys[id];
     if (owner) {
       const shareKey = sharePda(strikeKey, owner);
       const shareInfo = await provider.connection.getAccountInfo(shareKey);
@@ -436,6 +446,8 @@ async function readWith(
       settled: num(indexAcc.settledPrint),
       oracle: (cfg.oracle as PublicKey).toBase58(),
       guardian: (cfg.guardian as PublicKey).toBase58(),
+      oiLong: num(indexAcc.oiLong),
+      oiShort: num(indexAcc.oiShort),
     },
     rungs,
   };
