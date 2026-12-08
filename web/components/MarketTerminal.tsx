@@ -50,6 +50,8 @@ function Spark({ values }: { values?: number[] }) {
   );
 }
 
+const LADDER_SHOWN = 5;
+
 export function MarketTerminal({ country, market }: { country: Country; market: MarketCfg }) {
   const chain = useNowcast();
   const { connection } = useConnection();
@@ -199,6 +201,13 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
   }, [index, windowDone]);
 
   const curve = useMemo(() => clampSurvival(rungs.map((r) => r.probability)), [rungs]);
+  // Collapsed ladder: the strikes nearest the live mark; toggle shows the full grid.
+  const [ladderOpen, setLadderOpen] = useState(false);
+  const visibleIds = useMemo(() => {
+    const ref = mark ?? market.latest_scaled;
+    const near = [...rungs].sort((a, b) => Math.abs(a.strike - ref) - Math.abs(b.strike - ref)).slice(0, LADDER_SHOWN);
+    return new Set(near.map((r) => r.id));
+  }, [rungs, mark, market.latest_scaled]);
 
   // Release-day replay: client-side simulation of what settlement does to the ladder and the perp.
   const [simPrint, setSimPrint] = useState<number | null>(null);
@@ -317,7 +326,7 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
                   </tr>
                 </thead>
                 <tbody>
-                  {rungs.map((r, i) => (
+                  {rungs.map((r, i) => (ladderOpen || visibleIds.has(r.id)) ? (
                     <tr key={r.id}>
                       <td className="num">above {fmtPct(r.strike)}%</td>
                       <td><div className="pbar"><span style={{ width: `${Math.round(r.probability * 100)}%` }} /></div></td>
@@ -328,13 +337,18 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
                       <td>
                         <button className="btn mint slim" disabled={!!chain.busy || index?.status !== 0} onClick={() => chain.buy(market.symbol, market.count, r.id, true, Math.round(ticket * 1_000_000))}>YES</button>{" "}
                         <button className="btn rose slim" disabled={!!chain.busy || index?.status !== 0} onClick={() => chain.buy(market.symbol, market.count, r.id, false, Math.round(ticket * 1_000_000))}>NO</button>
-                        {r.yesShares || r.noShares ? <div className="chart-note">you hold {r.yesShares ? `${(r.yesShares / 1e6).toFixed(2)} YES` : ""} {r.noShares ? `${(r.noShares / 1e6).toFixed(2)} NO` : ""}</div> : null}
+                        {r.yesShares || r.noShares ? <span className="hold-tag" title={`You hold ${(r.yesShares / 1e6).toFixed(2)} YES · ${(r.noShares / 1e6).toFixed(2)} NO`}>held</span> : null}
                       </td>
                     </tr>
-                  ))}
+                  ) : null)}
                 </tbody>
               </table>
             )}
+            {rungs.length > LADDER_SHOWN ? (
+              <button className="btn ghost slim ladder-toggle" type="button" onClick={() => setLadderOpen((v) => !v)}>
+                {ladderOpen ? `Show ${LADDER_SHOWN} strikes near the mark ▴` : `Show all ${rungs.length} strikes ▾`}
+              </button>
+            ) : null}
             <div className="field">
               <label>Ticket size, test USDC</label>
               <input type="number" min={1} value={ticket} onChange={(e) => setTicket(Number(e.target.value) || 1)} />
