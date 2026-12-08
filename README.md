@@ -137,7 +137,7 @@ The ladder and the mark crank are one program, so a trade and the new expectatio
 
 The upgrade keypair is **not in git**. It lives at `~/.config/solana/id.json` (deployer and oracle) and `~/.config/solana/nowcast-guardian.json` (guardian). Copies for the owner are in the agent store `nowcast-devnet-keys/`, outside the repository. Lose the guardian key and a disputed market stays frozen, which is the fail-closed behavior.
 
-**Deploy note.** `anchor test` passes on a local validator (ladder trade updates the mark, a long opens and closes, a dispute freezes settlement, and the guardian key resolves it). `next build` in `web/` succeeds. The devnet publish itself needs about 2 SOL on the deployer address above. The public devnet RPC no longer serves `solana airdrop` (HTTP 410, which the CLI reports as a rate limit), and the web faucet requires a captcha. Once that address has devnet SOL:
+**Deploy note.** `anchor test` passes on a local validator (ladder trade updates the mark, a long opens and closes, a dispute freezes settlement, and the guardian key resolves it). `next build` in `web/` succeeds. The devnet publish itself needs about 2 SOL on the deployer address above. `solana airdrop` against `https://api.devnet.solana.com` returns HTTP 410 (`The RPC faucet is closed on this cluster`). faucet.solana.com then requires a GitHub sign-in, and the QuickNode faucet requires a mainnet balance. This environment has neither, so the program is not on devnet yet. Once that address has devnet SOL:
 
 ```bash
 solana program deploy target/deploy/nowcast.so \
