@@ -7,6 +7,7 @@ import centroids from "@/data/centroids.json";
 import { readMarkOnly } from "@/lib/chain";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { countdown, fmtPct } from "@/lib/math";
+import deployment from "@/lib/deployment.json";
 import { flagEmoji, heatHex, type Country } from "@/lib/types";
 import { HowItWorks } from "./HowItWorks";
 import { InflationGlobe } from "./InflationGlobe";
@@ -91,8 +92,8 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
               <b className="num">{us?.latest_inflation_yoy ?? "—"}%</b>
             </div>
             <div>
-              <span>Next print</span>
-              <b className="num">{now == null ? "—" : countdown(nextRelease.release_ts, now)}</b>
+              <span>US print in</span>
+              <b className="num">{now == null ? "—" : countdown((marketsDoc.markets.find((m) => m.symbol === "US_CPI_YOY") ?? nextRelease).release_ts, now)}</b>
             </div>
           </div>
         </div>
@@ -157,6 +158,10 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
       <footer className="site">
         Dataset generated {generatedAt}. Figures are the latest official prints in the attached file, not forecasts.
         Seeded liquidity is the devnet inventory from the keeper ({marketsDoc.seed_usdc} test USDC per strike plus a {marketsDoc.vault_usdc.toLocaleString()} USDC perp vault), not a mainnet TVL.
+        <div className="links">
+          <a href="https://github.com/Onegeex/nowcast" target="_blank" rel="noreferrer">GitHub</a>{" · "}
+          <a href={`https://explorer.solana.com/address/${deployment.programId}?cluster=devnet`} target="_blank" rel="noreferrer">Program {deployment.programId.slice(0, 4)}…{deployment.programId.slice(-4)} (devnet)</a>
+        </div>
       </footer>
     </main>
   );

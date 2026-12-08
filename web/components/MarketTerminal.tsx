@@ -13,6 +13,8 @@ import {
   fmtPct,
   fmtUsd,
   liquidationPrice,
+  clampSurvival,
+  expectedPrice,
   maintenanceBps,
   pnl,
 } from "@/lib/math";
@@ -169,12 +171,15 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
   const mark = index?.mark ?? null;
   const printScaled = country.latest_inflation_yoy != null ? Math.round(country.latest_inflation_yoy * PRICE_SCALE) : null;
   const size = Math.max(1, Math.round(contracts)) * CONTRACT;
-  const lev = Math.min(marketsDoc.max_leverage, Math.max(1, leverage));
-  const imBps = Math.floor(10000 / lev);
-  const collateral = Math.ceil((size * imBps) / 10000);
-    const mm = index && now != null
+  const mm = index && now != null
     ? maintenanceBps(Math.floor(now / 1000), index.releaseTs, index.ramp, index.baseMm, index.maxMm)
     : marketsDoc.base_mm_bps;
+  // Opening needs equity >= maintenance, so leverage is capped by 1 / (maintenance x 1.25 buffer).
+  const mmBuffered = Math.ceil(mm * 1.25);
+  const levCap = Math.max(1, Math.min(marketsDoc.max_leverage, Math.floor(10000 / mmBuffered)));
+  const lev = Math.min(levCap, Math.max(1, leverage));
+  const imBps = Math.max(Math.floor(10000 / lev), mmBuffered);
+  const collateral = Math.ceil((size * imBps) / 10000);
   const signed = side === "long" ? size : -size;
   const entry = mark ?? printScaled ?? market.latest_scaled;
   const liq = liquidationPrice(signed, entry, collateral, 0, mm);
@@ -192,6 +197,25 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
       { t: s === 2 ? "Disputed · frozen" : "Settled at the print", on: s >= 2, done: s === 3 },
     ];
   }, [index, windowDone]);
+
+  const curve = useMemo(() => clampSurvival(rungs.map((r) => r.probability)), [rungs]);
+
+  // Release-day replay: client-side simulation of what settlement does to the ladder and the perp.
+  const [simPrint, setSimPrint] = useState<number | null>(null);
+  const [simStage, setSimStage] = useState(0);
+  const simValue = simPrint ?? (mark != null ? Number((mark / PRICE_SCALE).toFixed(2)) : market.latest_scaled / PRICE_SCALE);
+  const simScaled = Math.round(simValue * PRICE_SCALE);
+  const simMark = mark ?? market.latest_scaled;
+  const simCurveMark = useMemo(
+    () => (rungs.length ? expectedPrice(index?.first ?? market.first_scaled, index?.step ?? market.step_scaled, clampSurvival(rungs.map((r) => Math.round(r.probability * 1e9)))) : simMark),
+    [rungs, index, market, simMark]
+  );
+  function runReplay() {
+    setSimStage(1);
+    setTimeout(() => setSimStage(2), 900);
+    setTimeout(() => setSimStage(3), 1800);
+    setTimeout(() => setSimStage(4), 2700);
+  }
 
   const change = hist?.change24h;
   const flash = change != null && change >= 0 ? "up" : "down";
@@ -288,15 +312,19 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
                     <th>Strike</th>
                     <th>P(above)</th>
                     <th></th>
+                    <th title="Survival curve the mark uses: prices forced non-increasing">Curve</th>
                     <th></th>
                   </tr>
                 </thead>
                 <tbody>
-                  {rungs.map((r) => (
+                  {rungs.map((r, i) => (
                     <tr key={r.id}>
                       <td className="num">above {fmtPct(r.strike)}%</td>
                       <td><div className="pbar"><span style={{ width: `${Math.round(r.probability * 100)}%` }} /></div></td>
                       <td className="num">{(r.probability * 100).toFixed(1)}¢</td>
+                      <td className="num" style={{ color: curve[i] != null && Math.abs(curve[i] - r.probability) > 0.0005 ? "var(--rose, #e5484d)" : "var(--muted)" }} title={curve[i] != null && Math.abs(curve[i] - r.probability) > 0.0005 ? "Crossed with a lower strike: the mark uses the clamped value" : "Consistent"}>
+                        {curve[i] != null ? `${(curve[i] * 100).toFixed(1)}` : "—"}
+                      </td>
                       <td>
                         <button className="btn mint slim" disabled={!!chain.busy || index?.status !== 0} onClick={() => chain.buy(market.symbol, market.count, r.id, true, Math.round(ticket * 1_000_000))}>YES</button>{" "}
                         <button className="btn rose slim" disabled={!!chain.busy || index?.status !== 0} onClick={() => chain.buy(market.symbol, market.count, r.id, false, Math.round(ticket * 1_000_000))}>NO</button>
@@ -326,8 +354,8 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
               <input type="number" min={1} max={10000} value={contracts} onChange={(e) => setContracts(Number(e.target.value) || 1)} />
             </div>
             <div className="field">
-              <label>Leverage {lev}× · initial margin {(imBps / 100).toFixed(0)}%</label>
-              <input type="range" min={1} max={marketsDoc.max_leverage} value={lev} onChange={(e) => setLeverage(Number(e.target.value))} />
+              <label>Leverage {lev}× · initial margin {(imBps / 100).toFixed(0)}%{levCap < marketsDoc.max_leverage ? ` · capped at ${levCap}× near the print` : ""}</label>
+              <input type="range" min={1} max={levCap} value={lev} onChange={(e) => setLeverage(Number(e.target.value))} />
             </div>
             <div className="quotes">
               <div><span>Entry</span><b className="num">{fmtPct(entry)}%</b></div>
@@ -434,6 +462,44 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
             {index?.status === 1 ? <p>Proposed {fmtPct(index.proposed)}%. {windowDone ? "Window closed." : "Window open."}</p> : null}
             {index?.status === 2 ? <p>Disputed at {fmtPct(index.disputed)}% against {fmtPct(index.proposed)}%. Closes and claims stay frozen.</p> : null}
             {index?.status === 3 ? <p>Settled at {fmtPct(index.settled)}%.</p> : null}
+            <div className="replay">
+              <h3 style={{ margin: "14px 0 6px" }}>Release-day replay <span className="chart-note">simulation · nothing is sent on chain</span></h3>
+              <p className="chart-note">Pick a print and replay the settlement path on today&apos;s live ladder: the oracle posts it with a 25 USDC bond, the 10-minute challenge window passes, every rung pays YES or NO, and open perps snap from the ladder mark to the print.</p>
+              <div className="row" style={{ alignItems: "center", gap: 8 }}>
+                <label className="num">Official print %</label>
+                <input type="number" step={0.01} value={simValue} onChange={(e) => { setSimPrint(Number(e.target.value)); setSimStage(0); }} style={{ width: 90 }} />
+                <button className="btn slim" onClick={runReplay}>Replay release</button>
+              </div>
+              <div className="timeline">
+                {["Oracle posts print + 25 USDC bond", "Challenge window (10 min) passes, no dispute", "Ladder resolves", "Perp marks to the print"].map((t, i) => (
+                  <div key={t} className={simStage > i ? "tl on" : "tl"}><i /><div>{t}</div></div>
+                ))}
+              </div>
+              {simStage >= 3 ? (
+                <table className="ladder">
+                  <thead><tr><th>Strike</th><th>Pre-print YES</th><th>Pays</th></tr></thead>
+                  <tbody>
+                    {rungs.map((r) => (
+                      <tr key={r.id}>
+                        <td className="num">above {fmtPct(r.strike)}%</td>
+                        <td className="num">{(r.probability * 100).toFixed(1)}¢</td>
+                        <td className="num">{simScaled > r.strike ? "YES $1.00" : "NO $1.00"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              ) : null}
+              {simStage >= 4 ? (
+                <div className="quotes">
+                  <div><span>Ladder mark before</span><b className="num">{fmtPct(simCurveMark)}%</b></div>
+                  <div><span>Print</span><b className="num">{simValue.toFixed(2)}%</b></div>
+                  <div><span>Surprise</span><b className="num">{((simScaled - simCurveMark) / PRICE_SCALE >= 0 ? "+" : "") + ((simScaled - simCurveMark) / PRICE_SCALE).toFixed(2)} pp</b></div>
+                  <div><span>10-contract long PnL</span><b className="num">{fmtUsd(pnl(10 * CONTRACT, simCurveMark, simScaled))}</b></div>
+                  <div><span>10-contract short PnL</span><b className="num">{fmtUsd(pnl(-10 * CONTRACT, simCurveMark, simScaled))}</b></div>
+                  <div><span>Hedge reading</span><b>{simScaled > simCurveMark ? "Long paid out: prices rose faster than the crowd expected" : simScaled < simCurveMark ? "Short paid out: prices cooled faster than expected" : "Print matched the forecast: no transfer"}</b></div>
+                </div>
+              ) : null}
+            </div>
           </>
         ) : null}
         </section>
@@ -443,6 +509,11 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
         {country.latest_inflation_source_url ? <a href={country.latest_inflation_source_url}>{country.latest_inflation_source_url}</a> : null}
         <div>{market.source_note}</div>
         {country.notes ? <div>{country.notes}</div> : null}
+        <div className="links">
+          <a href="https://github.com/Onegeex/nowcast" target="_blank" rel="noreferrer">GitHub</a>{" · "}
+          <a href={`https://explorer.solana.com/address/${deployment.programId}?cluster=devnet`} target="_blank" rel="noreferrer">Program on Solana Explorer (devnet)</a>
+          {index ? <>{" · "}<a href={`https://explorer.solana.com/address/${deployment.markets.find((m) => m.symbol === market.symbol)?.index}?cluster=devnet`} target="_blank" rel="noreferrer">{market.symbol} index account</a></> : null}
+        </div>
       </footer>
       <Toasts receipt={chain.receipt} error={chain.error} />
     </main>
