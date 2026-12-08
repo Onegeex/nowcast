@@ -141,6 +141,7 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
 
       <section className="section">
         <h2 className="display">Where prices hurt most</h2>
+        <p className="chart-note" style={{ marginBottom: 10 }}>Official data for context. Live tradable desks: United States, China, Argentina, Nigeria.</p>
         <div className="board">
           {worst.map((c, i) => (
             <Link key={c.iso3} href={`/country/${c.iso3}`}>
