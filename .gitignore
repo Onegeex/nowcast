@@ -1,0 +1,16 @@
+target/
+.anchor/
+node_modules/
+web/node_modules/
+web/.next/
+.next/
+dist/
+test-ledger/
+.env
+.env.local
+.env*.local
+**/*-keypair.json
+*-keypair.json
+.DS_Store
+*.log
+web/tsconfig.tsbuildinfo

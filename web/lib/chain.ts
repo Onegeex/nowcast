@@ -1,0 +1,463 @@
+"use client";
+
+import { AnchorProvider, BN, Program, type Idl } from "@coral-xyz/anchor";
+import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { useAnchorWallet, useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { SystemProgram, type PublicKey } from "@solana/web3.js";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { PROGRAM_ID } from "./deployment";
+import {
+  configPda,
+  indexPda,
+  positionPda,
+  programId,
+  sharePda,
+  strikePda,
+  svaultPda,
+  usdcMintPda,
+  vaultPda,
+} from "./pda";
+
+export type LadderRung = {
+  id: number;
+  strike: number;
+  yes: number;
+  no: number;
+  probability: number;
+  yesShares: number;
+  noShares: number;
+};
+
+export type OnchainIndex = {
+  symbol: string;
+  status: number;
+  mark: number;
+  perp: number;
+  latest: number;
+  releaseTs: number;
+  first: number;
+  step: number;
+  count: number;
+  seeded: number;
+  maxLeverage: number;
+  baseMm: number;
+  maxMm: number;
+  ramp: number;
+  challenge: number;
+  proposed: number;
+  proposeTs: number;
+  disputed: number;
+  settled: number;
+  oracle: string;
+  guardian: string;
+};
+
+export type OnchainPosition = {
+  size: number;
+  collateral: number;
+  entry: number;
+  open: boolean;
+};
+
+const COMMON = {
+  tokenProgram: TOKEN_PROGRAM_ID,
+  associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+  systemProgram: SystemProgram.programId,
+};
+
+function num(v: { toString(): string } | number): number {
+  return typeof v === "number" ? v : Number(v.toString());
+}
+
+async function loadProgram(provider: AnchorProvider): Promise<Program> {
+  const res = await fetch("/idl/nowcast.json");
+  if (!res.ok) throw new Error("Program IDL is not on this site yet");
+  const idl = (await res.json()) as Idl & { address?: string };
+  idl.address = PROGRAM_ID;
+  try {
+    return new Program(idl, provider);
+  } catch {
+    return new Program(idl, programId(), provider);
+  }
+}
+
+export function useNowcast() {
+  const { connection } = useConnection();
+  const wallet = useAnchorWallet();
+  const { publicKey, connected } = useWallet();
+  const [usdc, setUsdc] = useState<number | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const provider = useMemo(() => {
+    if (!wallet) return null;
+    return new AnchorProvider(connection, wallet, { commitment: "confirmed" });
+  }, [wallet, connection]);
+
+  const refreshBalance = useCallback(async () => {
+    if (!publicKey) {
+      setUsdc(null);
+      return;
+    }
+    try {
+      const mint = usdcMintPda();
+      const ata = getAssociatedTokenAddressSync(mint, publicKey);
+      const info = await connection.getAccountInfo(ata);
+      if (!info) {
+        setUsdc(0);
+        return;
+      }
+      const bytes = new Uint8Array(info.data);
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      setUsdc(Number(view.getBigUint64(64, true)));
+    } catch {
+      setUsdc(null);
+    }
+  }, [connection, publicKey]);
+
+  useEffect(() => {
+    refreshBalance();
+  }, [refreshBalance]);
+
+  const run = useCallback(
+    async (label: string, fn: (program: Program, owner: PublicKey) => Promise<string>) => {
+      if (!provider || !publicKey) {
+        setError("Connect a devnet wallet first");
+        return;
+      }
+      setBusy(label);
+      setError(null);
+      setNotice(null);
+      try {
+        const program = await loadProgram(provider);
+        const sig = await fn(program, publicKey);
+        setNotice(`${label} · ${sig.slice(0, 8)}…`);
+        await refreshBalance();
+      } catch (e: unknown) {
+        const err = e as { message?: string; logs?: string[] };
+        const log = err.logs?.find((l) => l.includes("Error") || l.includes("failed"));
+        setError(log || err.message || "Transaction failed");
+      } finally {
+        setBusy(null);
+      }
+    },
+    [provider, publicKey, refreshBalance]
+  );
+
+  const faucet = useCallback(
+    () =>
+      run("Test USDC", async (program, owner) => {
+        const mint = usdcMintPda();
+        return program.methods
+          .faucet(new BN(1_000_000_000))
+          .accounts({
+            user: owner,
+            config: configPda(),
+            usdcMint: mint,
+            userAta: getAssociatedTokenAddressSync(mint, owner),
+            ...COMMON,
+          })
+          .rpc();
+      }),
+    [run]
+  );
+
+  const readIndex = useCallback(
+    async (symbol: string, count: number): Promise<{ index: OnchainIndex; rungs: LadderRung[] } | null> => {
+      if (!provider) {
+        const ro = new AnchorProvider(connection, dummyWallet(connection), { commitment: "confirmed" });
+        return readWith(ro, symbol, count, null);
+      }
+      return readWith(provider, symbol, count, publicKey);
+    },
+    [provider, connection, publicKey]
+  );
+
+  const buy = useCallback(
+    (symbol: string, count: number, id: number, isYes: boolean, usdcBase: number) =>
+      run(isYes ? "Buy YES" : "Buy NO", async (program, owner) => {
+        const index = indexPda(symbol);
+        const strike = strikePda(index, id);
+        const mint = usdcMintPda();
+        const strikes = Array.from({ length: count }, (_, i) => ({
+          pubkey: strikePda(index, i),
+          isSigner: false,
+          isWritable: false,
+        }));
+        return program.methods
+          .buy(isYes, new BN(usdcBase))
+          .accounts({
+            user: owner,
+            config: configPda(),
+            usdcMint: mint,
+            index,
+            strike,
+            strikeVault: svaultPda(strike),
+            share: sharePda(strike, owner),
+            userAta: getAssociatedTokenAddressSync(mint, owner),
+            ...COMMON,
+          })
+          .remainingAccounts(strikes)
+          .rpc();
+      }),
+    [run]
+  );
+
+  const openPosition = useCallback(
+    (symbol: string, count: number, isLong: boolean, size: number, collateral: number) =>
+      run(isLong ? "Open long" : "Open short", async (program, owner) => {
+        const index = indexPda(symbol);
+        const mint = usdcMintPda();
+        const strikes = Array.from({ length: count }, (_, i) => ({
+          pubkey: strikePda(index, i),
+          isSigner: false,
+          isWritable: false,
+        }));
+        return program.methods
+          .openPosition(isLong, new BN(size), new BN(collateral))
+          .accounts({
+            user: owner,
+            config: configPda(),
+            usdcMint: mint,
+            index,
+            position: positionPda(index, owner),
+            userAta: getAssociatedTokenAddressSync(mint, owner),
+            vault: vaultPda(),
+            ...COMMON,
+          })
+          .remainingAccounts(strikes)
+          .rpc();
+      }),
+    [run]
+  );
+
+  const closePosition = useCallback(
+    (symbol: string, count: number) =>
+      run("Close position", async (program, owner) => {
+        const index = indexPda(symbol);
+        const mint = usdcMintPda();
+        const strikes = Array.from({ length: count }, (_, i) => ({
+          pubkey: strikePda(index, i),
+          isSigner: false,
+          isWritable: false,
+        }));
+        return program.methods
+          .closePosition()
+          .accounts({
+            user: owner,
+            config: configPda(),
+            usdcMint: mint,
+            index,
+            position: positionPda(index, owner),
+            userAta: getAssociatedTokenAddressSync(mint, owner),
+            vault: vaultPda(),
+            ...COMMON,
+          })
+          .remainingAccounts(strikes)
+          .rpc();
+      }),
+    [run]
+  );
+
+  const propose = useCallback(
+    (symbol: string, scaled: number) =>
+      run("Propose print", async (program, owner) => {
+        const mint = usdcMintPda();
+        return program.methods
+          .proposeSettlement(new BN(scaled))
+          .accounts({
+            oracle: owner,
+            config: configPda(),
+            usdcMint: mint,
+            index: indexPda(symbol),
+            oracleAta: getAssociatedTokenAddressSync(mint, owner),
+            vault: vaultPda(),
+            tokenProgram: TOKEN_PROGRAM_ID,
+          })
+          .rpc();
+      }),
+    [run]
+  );
+
+  const dispute = useCallback(
+    (symbol: string, scaled: number) =>
+      run("Dispute print", async (program, owner) => {
+        const mint = usdcMintPda();
+        return program.methods
+          .disputeSettlement(new BN(scaled))
+          .accounts({
+            user: owner,
+            config: configPda(),
+            usdcMint: mint,
+            index: indexPda(symbol),
+            userAta: getAssociatedTokenAddressSync(mint, owner),
+            vault: vaultPda(),
+            tokenProgram: TOKEN_PROGRAM_ID,
+          })
+          .rpc();
+      }),
+    [run]
+  );
+
+  const finalize = useCallback(
+    (symbol: string, proposer: PublicKey) =>
+      run("Finalize", async (program, owner) => {
+        const mint = usdcMintPda();
+        return program.methods
+          .finalizeSettlement()
+          .accounts({
+            cranker: owner,
+            config: configPda(),
+            usdcMint: mint,
+            index: indexPda(symbol),
+            proposerAta: getAssociatedTokenAddressSync(mint, proposer),
+            vault: vaultPda(),
+            tokenProgram: TOKEN_PROGRAM_ID,
+          })
+          .rpc();
+      }),
+    [run]
+  );
+
+  const claim = useCallback(
+    (symbol: string, id: number) =>
+      run("Claim", async (program, owner) => {
+        const index = indexPda(symbol);
+        const strike = strikePda(index, id);
+        const mint = usdcMintPda();
+        return program.methods
+          .claim()
+          .accounts({
+            user: owner,
+            config: configPda(),
+            usdcMint: mint,
+            index,
+            strike,
+            strikeVault: svaultPda(strike),
+            share: sharePda(strike, owner),
+            userAta: getAssociatedTokenAddressSync(mint, owner),
+            ...COMMON,
+          })
+          .rpc();
+      }),
+    [run]
+  );
+
+  return {
+    connected,
+    publicKey,
+    usdc,
+    busy,
+    error,
+    notice,
+    faucet,
+    readIndex,
+    buy,
+    openPosition,
+    closePosition,
+    propose,
+    dispute,
+    finalize,
+    claim,
+    refreshBalance,
+  };
+}
+
+function dummyWallet(connection: AnchorProvider["connection"]) {
+  return {
+    publicKey: programId(),
+    signTransaction: async <T,>(tx: T) => tx,
+    signAllTransactions: async <T,>(tx: T[]) => tx,
+    payer: undefined as never,
+  } as unknown as AnchorProvider["wallet"];
+  void connection;
+}
+
+async function readWith(
+  provider: AnchorProvider,
+  symbol: string,
+  count: number,
+  owner: PublicKey | null
+): Promise<{ index: OnchainIndex; rungs: LadderRung[] } | null> {
+  const program = await loadProgram(provider);
+  const indexKey = indexPda(symbol);
+  const info = await provider.connection.getAccountInfo(indexKey);
+  if (!info) return null;
+  const indexAcc = await program.account.index.fetch(indexKey);
+  const cfg = await program.account.config.fetch(configPda());
+  const rungs: LadderRung[] = [];
+  for (let id = 0; id < count; id++) {
+    const strikeKey = strikePda(indexKey, id);
+    const strike = await program.account.strike.fetch(strikeKey);
+    const yes = num(strike.yesReserve);
+    const no = num(strike.noReserve);
+    let yesShares = 0;
+    let noShares = 0;
+    if (owner) {
+      const shareKey = sharePda(strikeKey, owner);
+      const shareInfo = await provider.connection.getAccountInfo(shareKey);
+      if (shareInfo) {
+        const share = await program.account.shareAccount.fetch(shareKey);
+        yesShares = num(share.yesShares);
+        noShares = num(share.noShares);
+      }
+    }
+    rungs.push({
+      id,
+      strike: num(strike.strikePrice),
+      yes,
+      no,
+      probability: yes + no === 0 ? 0.5 : no / (yes + no),
+      yesShares,
+      noShares,
+    });
+  }
+  const raw = Uint8Array.from(indexAcc.symbol as number[]);
+  return {
+    index: {
+      symbol: new TextDecoder().decode(raw).replace(/\0+$/, ""),
+      status: indexAcc.status as number,
+      mark: num(indexAcc.markPrice),
+      perp: num(indexAcc.perpPrice),
+      latest: num(indexAcc.latestPrint),
+      releaseTs: num(indexAcc.releaseTs),
+      first: num(indexAcc.firstStrike),
+      step: num(indexAcc.step),
+      count: indexAcc.strikeCount as number,
+      seeded: indexAcc.seededStrikes as number,
+      maxLeverage: indexAcc.maxLeverage as number,
+      baseMm: indexAcc.baseMmBps as number,
+      maxMm: indexAcc.maxMmBps as number,
+      ramp: num(indexAcc.rampSeconds),
+      challenge: num(indexAcc.challengeWindow),
+      proposed: num(indexAcc.proposedPrint),
+      proposeTs: num(indexAcc.proposeTs),
+      disputed: num(indexAcc.disputedPrint),
+      settled: num(indexAcc.settledPrint),
+      oracle: (cfg.oracle as PublicKey).toBase58(),
+      guardian: (cfg.guardian as PublicKey).toBase58(),
+    },
+    rungs,
+  };
+}
+
+export async function readPosition(
+  connection: AnchorProvider["connection"],
+  symbol: string,
+  owner: PublicKey
+): Promise<OnchainPosition | null> {
+  const provider = new AnchorProvider(connection, dummyWallet(connection), { commitment: "confirmed" });
+  const program = await loadProgram(provider);
+  const key = positionPda(indexPda(symbol), owner);
+  const info = await connection.getAccountInfo(key);
+  if (!info) return null;
+  const pos = await program.account.position.fetch(key);
+  if (!pos.open) return null;
+  return {
+    size: num(pos.size),
+    collateral: num(pos.collateral),
+    entry: num(pos.entryPrice),
+    open: true,
+  };
+}

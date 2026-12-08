@@ -1,0 +1,65 @@
+{
+  "note": "Live devnet ladders. Prints, periods, and release clocks come from data/countries.json and data/sources.md. sigma_pp is only the width of the initial liquidity prior around the latest official print, not a published forecast. Prices on chain use scale 10000 = 1.00 percentage point.",
+  "prior_clamp": [0.04, 0.96],
+  "seed_usdc": 100,
+  "vault_usdc": 8000,
+  "max_leverage": 5,
+  "base_mm_bps": 1000,
+  "max_mm_bps": 5000,
+  "ramp_seconds": 259200,
+  "challenge_window_seconds": 600,
+  "markets": [
+    {
+      "symbol": "US_CPI_YOY",
+      "iso3": "USA",
+      "latest_scaled": 37400,
+      "latest_period": "2026-09",
+      "release_ts": 1796909400,
+      "release_label": "Thu 10 Dec 2026 13:30 UTC (08:30 America/New_York, 14:30 WAT)",
+      "first_scaled": 34000,
+      "step_scaled": 1000,
+      "count": 12,
+      "sigma_pp": 0.28,
+      "source_note": "Latest YoY 3.74% is Sep 2026 (IMF CPI). Oct 2025 was not collected, so no Oct YoY was published. countries.json notes that a Nov 2026 NSA index equal to Oct's 337.511 would be about 4.13% YoY. The dataset suggested_market was 3.4-4.0% step 0.1%; this ladder runs 3.4-4.5% step 0.1% so that 4.13% sits inside the grid. Release clock is the BLS 08:30 America/New_York slot."
+    },
+    {
+      "symbol": "CN_CPI_YOY",
+      "iso3": "CHN",
+      "latest_scaled": 7000,
+      "latest_period": "2026-10",
+      "release_ts": 1796779800,
+      "release_label": "Wed 9 Dec 2026 01:30 UTC (09:30 Asia/Shanghai)",
+      "first_scaled": 4000,
+      "step_scaled": 1000,
+      "count": 7,
+      "sigma_pp": 0.15,
+      "source_note": "Latest 0.7% YoY is Oct 2026 (IMF CPI). Ladder 0.4-1.0% step 0.1% matches suggested_market. Release is the NBS calendar slot 09:30 Asia/Shanghai on 9 Dec 2026."
+    },
+    {
+      "symbol": "AR_CPI_YOY",
+      "iso3": "ARG",
+      "latest_scaled": 331300,
+      "latest_period": "2026-10",
+      "release_ts": 1797361200,
+      "release_label": "Tue 15 Dec 2026 19:00 UTC (16:00 America/Argentina/Buenos_Aires)",
+      "first_scaled": 300000,
+      "step_scaled": 10000,
+      "count": 7,
+      "sigma_pp": 1.5,
+      "source_note": "Latest 33.13% YoY is Oct 2026 (IMF CPI). Ladder 30-36% step 1% matches suggested_market. Clock is 16:00 America/Argentina/Buenos_Aires from countries.json (ART, UTC-3), which is 19:00 UTC."
+    },
+    {
+      "symbol": "NG_CPI_YOY",
+      "iso3": "NGA",
+      "latest_scaled": 140600,
+      "latest_period": "2026-10",
+      "release_ts": 1797379140,
+      "release_label": "Expected Tue 15 Dec 2026, no official clock (placeholder 23:59 UTC)",
+      "first_scaled": 125000,
+      "step_scaled": 5000,
+      "count": 7,
+      "sigma_pp": 0.8,
+      "source_note": "Latest 14.06% YoY is the Oct 2026 NBS print (official PDF, released 16 Nov 2026), with food inflation 19.13%. Ladder 12.5-15.5% step 0.5% matches suggested_market. NBS publishes no advance clock; the date is a secondary calendar and is marked expected. The on-chain release timestamp is 23:59 UTC on that date so the market cannot settle before the calendar day ends."
+    }
+  ]
+}

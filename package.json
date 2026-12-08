@@ -1,0 +1,24 @@
+{
+  "name": "nowcast",
+  "private": true,
+  "scripts": {
+    "test:math": "cargo test --manifest-path programs/nowcast/Cargo.toml --lib",
+    "seed": "node keeper/seed.mjs",
+    "liquidate": "node keeper/liquidate.mjs",
+    "propose": "node keeper/propose.mjs"
+  },
+  "dependencies": {
+    "@coral-xyz/anchor": "0.32.1",
+    "@solana/spl-token": "^0.4.13",
+    "@solana/web3.js": "^1.98.0"
+  },
+  "devDependencies": {
+    "@types/bn.js": "^5.1.0",
+    "@types/chai": "^4.3.0",
+    "@types/mocha": "^10.0.0",
+    "chai": "^4.3.4",
+    "mocha": "^10.2.0",
+    "ts-mocha": "^10.0.0",
+    "typescript": "^5.7.3"
+  }
+}

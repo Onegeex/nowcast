@@ -1,0 +1,567 @@
+{
+ "_note": "Hand-verified inputs transcribed from official statistics-office releases/calendars (and the Living Inflation Data calendar aggregator, which cites the official office). Each entry carries its source URL and a verification level. fetch.py merges these; edit here to add/refresh. Dates are local dates at the publisher.",
+ "national_cpi_overrides": [
+  {
+   "iso3": "NGA",
+   "value": 14.06,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline, YoY (NBS, base 2024=100)",
+   "source_url": "https://microdata.nigerianstat.gov.ng/index.php/catalog/154/related-materials",
+   "verification": "official NBS 'October 2026 CPI Report' PDF downloaded and read (released 2026-11-16)",
+   "extra": {
+    "food_inflation_yoy": 19.13
+   }
+  },
+  {
+   "iso3": "ESP",
+   "value": 4.1,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Spain, INE Spain) (advance estimate)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Fri 27 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "BEL",
+   "value": 5.09,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Belgium, Statbel)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Fri 27 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "KEN",
+   "value": 7.6,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Kenya, KNBS)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Mon 30 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "URY",
+   "value": 5.04,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Uruguay, INE Uruguay)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Thu 03 Dec 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "VNM",
+   "value": 3.14,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Vietnam, Vietnam NSO)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Thu 03 Dec 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "PHL",
+   "value": 7.4,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Philippines, PSA)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Fri 04 Dec 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "THA",
+   "value": 2.83,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Thailand, TPSO)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Fri 04 Dec 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "TUR",
+   "value": 30.08,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (TurkStat/TÜİK), released 3 Dec 2026",
+   "source_url": "https://www.investing.com/economic-calendar/turkish-cpi-871",
+   "verification": "news/calendar sites (investing.com, capital.com.tr) quoting TÜİK 30.08%; not re-read from tuik.gov.tr"
+  },
+  {
+   "iso3": "GHA",
+   "value": 5.4,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Ghana Statistical Service), released 2 Dec 2026",
+   "source_url": "https://gna.org.gh/2026/12/inflation-eases-to-5-4-per-cent-in-november/",
+   "verification": "Ghana News Agency report quoting GSS 5.4%; not re-read from statsghana.gov.gh",
+   "extra": {
+    "food_inflation_yoy": 2.6
+   }
+  },
+  {
+   "iso3": "IDN",
+   "value": 3.01,
+   "period": "2026-11",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (BPS Indonesia), released 1 Dec 2026",
+   "source_url": "https://www.bps.go.id/id/pressrelease/2026/12/01/170382/inflasi-year-on-year--y-on-y--pada-november-2026-sebesar-3-01-persen-.html",
+   "verification": "BPS press-release title in search results (page itself returned 403 to this box)"
+  },
+  {
+   "iso3": "GTM",
+   "value": 4.38,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Guatemala, INE Guatemala)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Mon 09 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "TZA",
+   "value": 4.25,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Tanzania, NBS Tanzania)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Mon 09 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "SEN",
+   "value": 1.6,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Senegal, ANSD Senegal)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Tue 10 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "NER",
+   "value": 3.3,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Niger, INS Niger)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Tue 10 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "XKX",
+   "value": 7.1,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Kosovo, KAS Kosovo)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Tue 10 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "BRA",
+   "value": 4.63,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Brazil, IBGE)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Thu 12 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "IND",
+   "value": 6.09,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (India, MoSPI)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Thu 12 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "CAN",
+   "value": 3.08,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Canada, StatCan)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Mon 16 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "JAM",
+   "value": 8.2,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Jamaica, STATIN Jamaica)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Mon 16 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "ECU",
+   "value": 1.39,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Ecuador, INEC Ecuador)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Tue 17 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "PAN",
+   "value": 3.29,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Panama, INEC Panama)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Tue 17 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "AUT",
+   "value": 3.6,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Austria, Statistics Austria)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Wed 18 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "MAC",
+   "value": 1.49,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Macao, DSEC Macao)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Fri 20 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "JPN",
+   "value": 2.3,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Japan, Statistics Bureau of Japan)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Fri 20 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "SGP",
+   "value": 1.9,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Singapore, Singapore Department of Statistics)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Mon 23 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "SUR",
+   "value": 7.2,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Suriname, ABS Suriname)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Tue 24 Nov 2026; not independently re-read from the statistics office"
+  },
+  {
+   "iso3": "BHR",
+   "value": 4.0,
+   "period": "2026-10",
+   "frequency": "monthly",
+   "measure": "CPI headline YoY (Bahrain, iGA Bahrain)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator livinginflation.org showing published actual, release Thu 26 Nov 2026; not independently re-read from the statistics office"
+  }
+ ],
+ "release_calendar": [
+  {
+   "iso3": "NLD",
+   "release_date": "2026-12-08",
+   "reference_period": "Nov 2026",
+   "time_local": "06:30 Europe/Amsterdam",
+   "publisher": "Statistics Netherlands (CBS)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing CBS"
+  },
+  {
+   "iso3": "CRI",
+   "release_date": "2026-12-08",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "INEC Costa Rica",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing INEC"
+  },
+  {
+   "iso3": "TZA",
+   "release_date": "2026-12-08",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "NBS Tanzania",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing NBS Tanzania"
+  },
+  {
+   "iso3": "CHN",
+   "release_date": "2026-12-09",
+   "reference_period": "Nov 2026",
+   "time_local": "09:30 Asia/Shanghai",
+   "publisher": "National Bureau of Statistics of China",
+   "source_url": "https://www.stats.gov.cn/english/PressRelease/ReleaseCalendar/202512/t20251226_1962154.html",
+   "verification": "official NBS 2026 release calendar (Dec column: 9/Wed 09:30)"
+  },
+  {
+   "iso3": "MEX",
+   "release_date": "2026-12-09",
+   "reference_period": "Nov 2026 (monthly INPC)",
+   "time_local": "06:00 America/Mexico_City",
+   "publisher": "INEGI",
+   "source_url": "https://inegi.org.mx/contenidos/saladeprensa/doc/cal_2026.pdf",
+   "verification": "official INEGI 2026 dissemination calendar (09/diciembre, Noviembre)"
+  },
+  {
+   "iso3": "RUS",
+   "release_date": "2026-12-09",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "Rosstat",
+   "source_url": "https://forecasteconomy.com/russia/calendar/2026/12",
+   "verification": "secondary calendar, marked 'expected'"
+  },
+  {
+   "iso3": "USA",
+   "release_date": "2026-12-10",
+   "reference_period": "Nov 2026",
+   "time_local": "08:30 America/New_York",
+   "publisher": "U.S. Bureau of Labor Statistics",
+   "source_url": "https://www.bls.gov/schedule/news_release/cpi.htm",
+   "verification": "official BLS CPI schedule (via search index; bls.gov blocks direct fetch from this box)"
+  },
+  {
+   "iso3": "EGY",
+   "release_date": "2026-12-10",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "CAPMAS",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing CAPMAS"
+  },
+  {
+   "iso3": "IRL",
+   "release_date": "2026-12-10",
+   "reference_period": "Nov 2026",
+   "time_local": "11:00 Europe/Dublin",
+   "publisher": "CSO Ireland",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing CSO"
+  },
+  {
+   "iso3": "DNK",
+   "release_date": "2026-12-10",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "Statistics Denmark",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing Statistics Denmark"
+  },
+  {
+   "iso3": "MDA",
+   "release_date": "2026-12-10",
+   "reference_period": "Nov 2026",
+   "time_local": "10:00 Europe/Chisinau",
+   "publisher": "NBS Moldova",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing NBS Moldova"
+  },
+  {
+   "iso3": "BRA",
+   "release_date": "2026-12-11",
+   "reference_period": "Nov 2026 (IPCA)",
+   "time_local": null,
+   "publisher": "IBGE",
+   "source_url": "https://www.ibge.gov.br/np_download/novoportal/documentos_institucionais/agendaibge/2026/agenda_2026-12-07.pdf",
+   "verification": "official IBGE weekly agenda 7-13 Dec 2026 (sexta-feira 11 dez, IPCA ref. 11/2026)"
+  },
+  {
+   "iso3": "FRA",
+   "release_date": "2026-12-11",
+   "reference_period": "Nov 2026 (final)",
+   "time_local": "08:45 Europe/Paris",
+   "publisher": "INSEE",
+   "source_url": "https://www.insee.fr/fr/information/5235017",
+   "verification": "official INSEE publication calendar; provisional Nov already published 27 Nov (2.9%)"
+  },
+  {
+   "iso3": "SWE",
+   "release_date": "2026-12-11",
+   "reference_period": "Nov 2026",
+   "time_local": "08:00 Europe/Stockholm",
+   "publisher": "Statistics Sweden (SCB)",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing SCB"
+  },
+  {
+   "iso3": "IND",
+   "release_date": "2026-12-12",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "MoSPI",
+   "source_url": "https://www.mospi.gov.in/uploads/documents/releaseCalender/1791356248513-ARC_2026_27_Sept_2026.pdf",
+   "verification": "official MoSPI advance release calendar 2026-27 (12th Dec); 12 Dec 2026 is a Saturday, so the date may move"
+  },
+  {
+   "iso3": "CAN",
+   "release_date": "2026-12-14",
+   "reference_period": "Nov 2026",
+   "time_local": "08:30 America/New_York",
+   "publisher": "Statistics Canada",
+   "source_url": "https://www150.statcan.gc.ca/n1/dai-quo/cal2-eng.htm",
+   "verification": "official StatCan release schedule (December 14, CPI November 2026)"
+  },
+  {
+   "iso3": "ECU",
+   "release_date": "2026-12-14",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "INEC Ecuador",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing INEC"
+  },
+  {
+   "iso3": "FIN",
+   "release_date": "2026-12-14",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "Statistics Finland",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing Statistics Finland"
+  },
+  {
+   "iso3": "ARG",
+   "release_date": "2026-12-15",
+   "reference_period": "Nov 2026 (IPC)",
+   "time_local": "16:00 America/Argentina/Buenos_Aires",
+   "publisher": "INDEC",
+   "source_url": "https://www.indec.gob.ar/Calendario/FiltrosCalendario/mes/Diciembre-2026/0",
+   "verification": "official INDEC calendar December 2026 (15 MARTES, IPC Nov 2026)"
+  },
+  {
+   "iso3": "ZAF",
+   "release_date": "2026-12-15",
+   "reference_period": "Nov 2026",
+   "time_local": "10:00 Africa/Johannesburg",
+   "publisher": "Statistics South Africa",
+   "source_url": "https://www.statssa.gov.za/publications/P0141/P0141October2026.pdf",
+   "verification": "official Stats SA P0141 October 2026 release: forthcoming issue November 2026, 15 December 2026"
+  },
+  {
+   "iso3": "NGA",
+   "release_date": "2026-12-15",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "National Bureau of Statistics (Nigeria)",
+   "source_url": "https://naijaticker.com/economic-market-calendar/economic?month=2026-12",
+   "verification": "secondary calendar; NBS publishes no advance release calendar, treat as expected"
+  },
+  {
+   "iso3": "ESP",
+   "release_date": "2026-12-15",
+   "reference_period": "Nov 2026 (final)",
+   "time_local": null,
+   "publisher": "INE Spain",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing INE"
+  },
+  {
+   "iso3": "PAN",
+   "release_date": "2026-12-15",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "INEC Panama",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing INEC"
+  },
+  {
+   "iso3": "JAM",
+   "release_date": "2026-12-15",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "STATIN Jamaica",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing STATIN"
+  },
+  {
+   "iso3": "GBR",
+   "release_date": "2026-12-16",
+   "reference_period": "Nov 2026",
+   "time_local": "07:00 Europe/London",
+   "publisher": "Office for National Statistics",
+   "source_url": "https://www.ons.gov.uk/releases/consumerpriceinflationuknovember2026",
+   "verification": "official ONS release page (16 December 2026 7:00am)"
+  },
+  {
+   "iso3": "ITA",
+   "release_date": "2026-12-16",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "Istat",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing Istat"
+  },
+  {
+   "iso3": "EMU",
+   "release_date": "2026-12-17",
+   "reference_period": "Nov 2026 (full HICP; flash 3.7% released 1 Dec 2026)",
+   "time_local": "12:00 Europe/Brussels",
+   "publisher": "Eurostat / ECB",
+   "source_url": "https://www.ecb.europa.eu/press/calendars/statscal/ges/html/sthicp.en.html",
+   "verification": "official ECB release calendar (17/12/2026 euro area HICP, reference Nov-2026) via search index"
+  },
+  {
+   "iso3": "AUT",
+   "release_date": "2026-12-17",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "Statistics Austria",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing Statistics Austria"
+  },
+  {
+   "iso3": "JPN",
+   "release_date": "2026-12-18",
+   "reference_period": "Nov 2026 (national)",
+   "time_local": "08:30 Asia/Tokyo",
+   "publisher": "Statistics Bureau of Japan",
+   "source_url": "https://www.stat.go.jp/english/data/cpi/1582.html",
+   "verification": "official Statistics Bureau schedule of release (November -> December 18)"
+  },
+  {
+   "iso3": "SUR",
+   "release_date": "2026-12-22",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "ABS Suriname",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing ABS Suriname"
+  },
+  {
+   "iso3": "SGP",
+   "release_date": "2026-12-23",
+   "reference_period": "Nov 2026",
+   "time_local": null,
+   "publisher": "Singapore Department of Statistics",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing SingStat"
+  },
+  {
+   "iso3": "KEN",
+   "release_date": "2026-12-31",
+   "reference_period": "Dec 2026",
+   "time_local": null,
+   "publisher": "KNBS",
+   "source_url": "https://www.livinginflation.org/calendar/",
+   "verification": "calendar aggregator citing KNBS (Nov 2026 already released 30 Nov)"
+  },
+  {
+   "iso3": "AUS",
+   "release_date": "2027-01-06",
+   "reference_period": "Nov 2026",
+   "time_local": "11:30 Australia/Canberra",
+   "publisher": "Australian Bureau of Statistics",
+   "source_url": "https://www.abs.gov.au/release-calendar/future-releases-calendar/202701/rcc_economy",
+   "verification": "official ABS future releases calendar January 2027"
+  }
+ ],
+ "us_cpi_note": {
+  "iso3": "USA",
+  "text": "BLS CPI-U NSA index: Oct 2026 = 337.511, Nov 2025 = 324.122 (BLS public API). Oct 2025 was not collected (no Oct YoY published). If the Nov 2026 NSA index merely equals Oct's 337.511, Nov YoY would be ~4.13% (arithmetic, not a forecast) vs 3.74% for Sep 2026.",
+  "source_url": "https://api.bls.gov/publicAPI/v2/timeseries/data/CUUR0000SA0"
+ }
+}
