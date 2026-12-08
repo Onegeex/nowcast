@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import marketsDoc from "@/data/markets.json";
 import centroids from "@/data/centroids.json";
 import { readMarkOnly } from "@/lib/chain";
+import { LadderPreview } from "./LadderPreview";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { countdown, fmtPct } from "@/lib/math";
 import deployment from "@/lib/deployment.json";
@@ -71,8 +72,9 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
           <div className="kicker">Devnet perpetual · test funds</div>
           <h1>Hedge the cost of living before the print.</h1>
           <p className="lede">
-            CPI arrives once a month. A perp needs a price every slot. Nowcast turns the next official release into a
-            ladder of yes/no markets, and the expected value of that ladder is the live mark.
+            Prediction markets as a continuous oracle for a number that doesn&apos;t trade. CPI arrives once a month; a perp
+            needs a price every slot. Nowcast turns the next official release into a ladder of yes/no markets, and the
+            expected value of that ladder is the perp&apos;s live mark.
           </p>
           <div className="hero-actions">
             <Link className="btn" href="/country/USA">
@@ -126,7 +128,7 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
           <strong className="num">${seeded.toLocaleString()}</strong>
         </div>
         <div className="stat">
-          <span>Economies in the book</span>
+          <span>Economies tracked (data)</span>
           <strong className="num">{countries.length}</strong>
         </div>
         <div className="stat">
@@ -134,6 +136,8 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
           <strong className="num" style={{ fontSize: 22 }}>{now == null ? "—" : countdown(nextRelease.release_ts, now)}</strong>
         </div>
       </section>
+
+      <LadderPreview />
 
       <section className="section">
         <h2 className="display">Where prices hurt most</h2>
