@@ -1,0 +1,36 @@
+{
+  "cluster": "devnet",
+  "programId": "EN1Nc4fZXmW9mRjfgN4gFychMc8WkBNDRETn9C35T6DE",
+  "usdcMint": "4ShhwU2x2TviPQCFQv2Gahn3bNczAWBSH3DeWAq7oTb8",
+  "config": "4Y1YMVvx89coGZumfYhfrB5STQRLBmpyfMovHVZoAPkm",
+  "vault": "3LamAyPqkcyPXmTvzMT9DFMDyiX9e7qKnJGXsvQDEisB",
+  "authority": "33eXBZonNSQxMkwQrazFGVGKokUD3M5zJfuuw7LRALw9",
+  "oracle": "33eXBZonNSQxMkwQrazFGVGKokUD3M5zJfuuw7LRALw9",
+  "guardian": "3Y9E6mr9iRbigTYMRmMGVbyiCo7iGUc4e6soT3Bmicpj",
+  "markets": [
+    {
+      "symbol": "US_CPI_YOY",
+      "iso3": "USA",
+      "index": "BQGNo31RFxDzxJsvsCY3mGzJcpNhhNCeNbWBTdsCfHzZ",
+      "releaseTs": 1796909400
+    },
+    {
+      "symbol": "CN_CPI_YOY",
+      "iso3": "CHN",
+      "index": "FLS73rUCv93xSgnwiHK8BFXGBPxnpW3EH5ETEDo2dRBw",
+      "releaseTs": 1796779800
+    },
+    {
+      "symbol": "AR_CPI_YOY",
+      "iso3": "ARG",
+      "index": "6t7hzeTqaFgkXXExiuL1MmacjTdMEYXKnjTJHwmeg3ie",
+      "releaseTs": 1797361200
+    },
+    {
+      "symbol": "NG_CPI_YOY",
+      "iso3": "NGA",
+      "index": "D43VthKee5883F732dRo77oRHf6yQ7EnXjFLUgGi2K98",
+      "releaseTs": 1797379140
+    }
+  ]
+}

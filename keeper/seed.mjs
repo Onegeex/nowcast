@@ -162,6 +162,8 @@ async function seedMarket(m) {
     console.log(`index exists ${m.symbol} ${index.toBase58()}`);
   }
 
+  // Create and fund every strike before any trade. A buy recomputes the mark
+  // from the whole ladder, so missing strikes fail closed.
   for (let id = 0; id < m.count; id++) {
     const strike = strikePda(index, id);
     if (!(await connection.getAccountInfo(strike))) {
@@ -201,6 +203,9 @@ async function seedMarket(m) {
           .rpc()
       );
     }
+  }
+  for (let id = 0; id < m.count; id++) {
+    const strike = strikePda(index, id);
     const after = await program.account.strike.fetch(strike);
     const y = Number(after.yesReserve.toString());
     const n = Number(after.noReserve.toString());

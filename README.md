@@ -137,7 +137,9 @@ The ladder and the mark crank are one program, so a trade and the new expectatio
 
 The upgrade keypair is **not in git**. It lives at `~/.config/solana/id.json` (deployer and oracle) and `~/.config/solana/nowcast-guardian.json` (guardian). Copies for the owner are in the agent store `nowcast-devnet-keys/`, outside the repository. Lose the guardian key and a disputed market stays frozen, which is the fail-closed behavior.
 
-**Deploy note.** `anchor test` passes on a local validator (ladder trade updates the mark, a long opens and closes, a dispute freezes settlement, and the guardian key resolves it). `next build` in `web/` succeeds. The devnet publish itself needs about 2 SOL on the deployer address above. `solana airdrop` against `https://api.devnet.solana.com` returns HTTP 410 (`The RPC faucet is closed on this cluster`). faucet.solana.com then requires a GitHub sign-in, and the QuickNode faucet requires a mainnet balance. This environment has neither, so the program is not on devnet yet. Once that address has devnet SOL:
+The program is deployed on devnet. `web/lib/deployment.json` has the test-USDC mint, the vault, and the four index addresses. `anchor test` still covers the local path (trade, open/close, dispute freeze, guardian resolve). A devnet smoke test bought YES on the US ladder (the mark rose) and opened then closed a 1-contract long.
+
+To redeploy or re-seed after the deployer has devnet SOL:
 
 ```bash
 solana program deploy target/deploy/nowcast.so \
@@ -147,7 +149,7 @@ npm install
 node keeper/seed.mjs
 ```
 
-`keeper/seed.mjs` writes `web/lib/deployment.json` with the mint and index addresses. Until that file exists, the app still derives every PDA from the program id.
+`keeper/seed.mjs` creates every strike on a ladder before it trades, because a buy recomputes the mark from the full book. It is safe to re-run.
 
 ## Run it
 
