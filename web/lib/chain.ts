@@ -85,6 +85,7 @@ export function useNowcast() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [receipt, setReceipt] = useState<{ label: string; sig: string } | null>(null);
 
   const provider = useMemo(() => {
     if (!wallet) return null;
@@ -128,7 +129,8 @@ export function useNowcast() {
       try {
         const program = await loadProgram(provider);
         const sig = await fn(program, publicKey);
-        setNotice(`${label} · ${sig.slice(0, 8)}…`);
+        setNotice(sig);
+        setReceipt({ label, sig });
         await refreshBalance();
       } catch (e: unknown) {
         const err = e as { message?: string; logs?: string[] };
@@ -347,6 +349,7 @@ export function useNowcast() {
     busy,
     error,
     notice,
+    receipt,
     faucet,
     readIndex,
     buy,
@@ -436,6 +439,16 @@ async function readWith(
     },
     rungs,
   };
+}
+
+export async function readMarkOnly(connection: AnchorProvider["connection"], symbol: string): Promise<number | null> {
+  const provider = new AnchorProvider(connection, dummyWallet(connection), { commitment: "confirmed" });
+  const program = await loadProgram(provider);
+  const key = indexPda(symbol);
+  const info = await connection.getAccountInfo(key);
+  if (!info) return null;
+  const indexAcc = await program.account.index.fetch(key);
+  return num(indexAcc.markPrice);
 }
 
 export async function readPosition(

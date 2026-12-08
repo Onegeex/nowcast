@@ -1,6 +1,8 @@
 import dataset from "@/data/countries.json";
-import { MarketDesk } from "@/components/MarketDesk";
-import type { Country } from "@/components/Explorer";
+import marketsDoc from "@/data/markets.json";
+import { CountryBrief } from "@/components/CountryBrief";
+import { MarketTerminal } from "@/components/MarketTerminal";
+import type { Country } from "@/lib/types";
 import { notFound } from "next/navigation";
 
 export function generateStaticParams() {
@@ -11,7 +13,10 @@ export function generateStaticParams() {
 
 export default async function CountryPage({ params }: { params: Promise<{ iso: string }> }) {
   const { iso } = await params;
-  const country = (dataset.countries as Country[]).find((c) => c.iso3 === iso && !c.is_aggregate);
+  const code = iso.toUpperCase();
+  const country = (dataset.countries as Country[]).find((c) => c.iso3 === code && !c.is_aggregate);
   if (!country) notFound();
-  return <MarketDesk country={country} />;
+  const market = marketsDoc.markets.find((m) => m.iso3 === code);
+  if (market) return <MarketTerminal country={country} market={market} />;
+  return <CountryBrief country={country} />;
 }
