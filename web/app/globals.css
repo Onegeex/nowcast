@@ -12,8 +12,10 @@
   --mint: #3ee0a2;
   --rose: #ff5d73;
   --shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
-  --sans: var(--font-sans), Inter, system-ui, sans-serif;
-  --mono: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;
+  --mono: var(--font-mono), ui-monospace, monospace;
+}
+html, body, button, input, select, textarea, h1, h2, h3, p, a {
+  font-family: "Space Grotesk", "Segoe UI", sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -22,7 +24,6 @@ html { background: var(--bg); }
 body {
   min-height: 100vh;
   color: var(--ink);
-  font-family: var(--sans);
   background:
     radial-gradient(900px 420px at 80% -10%, rgba(255, 106, 61, 0.16), transparent 55%),
     radial-gradient(700px 380px at -10% 20%, rgba(62, 224, 162, 0.06), transparent 50%),
@@ -31,7 +32,10 @@ body {
 a { color: inherit; text-decoration: none; }
 button, input, select { font-family: inherit; color: inherit; }
 button { cursor: pointer; }
-.num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.num, .mono, .ladder, .figures b {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
 
 .devnet-bar {
   display: flex;
@@ -118,7 +122,27 @@ button { cursor: pointer; }
 .wallet-adapter-modal-title { color: var(--ink) !important; font-family: var(--sans) !important; }
 .wallet-adapter-modal-list .wallet-adapter-button { width: 100% !important; justify-content: center; }
 
-.wrap { width: min(1240px, calc(100% - 28px)); margin: 0 auto; }
+.wrap { width: min(1440px, calc(100% - 20px)); margin: 0 auto; }
+.desk { width: 100%; padding: 0 8px 16px; }
+.switcher { display: flex; gap: 8px; overflow-x: auto; padding: 8px 4px 0; scroll-snap-type: x mandatory; }
+.sw { min-width: 168px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,0.02); display: grid; grid-template-columns: 1fr 72px; align-items: center; gap: 8px; scroll-snap-align: start; }
+.sw em { font-style: normal; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; }
+.sw b { display: block; font-size: 14px; }
+.sw.on { border-color: var(--ember); box-shadow: 0 0 18px rgba(255,106,61,0.25); }
+.spark { width: 72px; height: 20px; display: block; }
+.globe-wrap { position: relative; }
+.globe-tip { position: absolute; left: 12px; bottom: 12px; z-index: 3; background: rgba(12,16,24,0.88); border: 1px solid rgba(240,194,122,0.4); border-radius: 12px; padding: 10px 12px; display: grid; gap: 2px; min-width: 140px; }
+.globe-tip span { color: var(--gold); font-family: var(--mono); font-size: 13px; }
+.globe-tip a { color: var(--ember); font-size: 12px; }
+.dist-chart { width: 100%; height: 240px; }
+.dist-chart .pdf { fill: rgba(255,106,61,0.28); }
+.dist-chart .pdf-line { fill: none; stroke: #ff6a3d; stroke-width: 2; }
+.dist-chart .cdf { fill: none; stroke: #f0c27a; stroke-width: 1.5; }
+.dist-chart .ev-mark { stroke: #3ee0a2; stroke-dasharray: 3 3; }
+.dist-chart .print-mark { stroke: #f0c27a; stroke-dasharray: 2 3; }
+.globe-wrap { height: 460px; display: flex; justify-content: center; }
+.tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.tabs button.on { background: var(--gold); color: #1a1208; }
 .hero {
   display: grid;
   grid-template-columns: 0.9fr 1.1fr;
@@ -273,8 +297,19 @@ h1 {
 .down { color: var(--rose); }
 
 .term { display: grid; grid-template-columns: minmax(0, 1fr) 332px; gap: 12px; align-items: start; }
+.term-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px 292px;
+  grid-template-rows: minmax(460px, 1fr) 250px;
+  gap: 8px;
+  min-height: calc(100vh - 210px);
+}
+.chart-cell { grid-column: 1; grid-row: 1; min-height: 0; display: flex; flex-direction: column; }
+.book-cell { grid-column: 2; grid-row: 1 / span 2; overflow: auto; }
+.ticket-cell { grid-column: 3; grid-row: 1 / span 2; overflow: auto; }
+.tabs-cell { grid-column: 1; grid-row: 2; overflow: auto; }
 .panel { padding: 12px; }
-.chart-box { height: 380px; position: relative; }
+.chart-box { height: 100%; min-height: 380px; position: relative; }
 .chart-box a { display: none !important; }
 .chart-note { color: var(--muted); font-size: 12px; margin: 8px 2px 0; }
 .stack { display: grid; gap: 12px; margin-top: 12px; }
@@ -292,9 +327,10 @@ h1 {
 .ladder { width: 100%; border-collapse: collapse; font-size: 13px; }
 .ladder th { text-align: left; color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 650; padding: 6px 4px; }
 .ladder td { padding: 7px 4px; border-top: 1px solid rgba(255,255,255,0.05); }
-.pbar { height: 7px; background: #241c18; border-radius: 99px; overflow: hidden; min-width: 64px; }
+.pbar { height: 10px; background: #241c18; border-radius: 99px; overflow: hidden; min-width: 72px; }
 .pbar span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--ember)); }
 
+.sheet-handle { display: none; width: 100%; border: 0; background: transparent; color: var(--gold); font-weight: 680; padding: 8px 0 4px; }
 .ticket .seg { display: flex; background: #0c1018; padding: 4px; border-radius: 12px; border: 1px solid var(--line); }
 .ticket .seg button { flex: 1; height: 36px; border: 0; background: transparent; border-radius: 9px; font-weight: 680; }
 .ticket .seg button.on.long { background: var(--mint); color: #062318; }
@@ -351,11 +387,32 @@ footer.site a { color: var(--gold); }
 
 @media (max-width: 980px) {
   .hero, .term, .steps, .stats, .split, .brief-grid { grid-template-columns: 1fr; }
-  .chart-box { height: 260px; }
-  .ticket { position: sticky; bottom: 8px; z-index: 6; }
+  .term-grid { display: flex; flex-direction: column; min-height: 0; }
+  .chart-box { height: 260px; min-height: 260px; }
+  .desk { padding-bottom: 46vh; }
+  .ticket-cell {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 30;
+    max-height: 62vh;
+    overflow: auto;
+    background: #0c1018;
+    border-radius: 18px 18px 0 0;
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 -18px 40px rgba(0, 0, 0, 0.5);
+    transform: translateY(calc(100% - 46px));
+    transition: transform 0.22s ease;
+  }
+  .ticket-cell.open { transform: translateY(0); }
+  .sheet-handle { display: block; }
+  .tabs { overflow-x: auto; scroll-snap-type: x mandatory; }
+  .tabs button { scroll-snap-align: start; flex: none; }
   .nav { padding: 12px; }
   h1 { font-size: 38px; }
   .map-skel { height: 280px; }
+  .globe-wrap { height: 320px; }
 }
 @media (max-width: 640px) {
   .stats { grid-template-columns: 1fr 1fr; }
