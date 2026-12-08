@@ -1,16 +1,16 @@
 "use client";
 
-import { AnchorProvider, BN, Program, type Idl } from "@coral-xyz/anchor";
+import { AnchorProvider, Program, type Idl } from "@coral-xyz/anchor";
+import BN from "bn.js";
 import { ASSOCIATED_TOKEN_PROGRAM_ID, TOKEN_PROGRAM_ID, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { useAnchorWallet, useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { SystemProgram, type PublicKey } from "@solana/web3.js";
+import { PublicKey, SystemProgram } from "@solana/web3.js";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { PROGRAM_ID } from "./deployment";
 import {
   configPda,
   indexPda,
   positionPda,
-  programId,
   sharePda,
   strikePda,
   svaultPda,
@@ -69,16 +69,12 @@ function num(v: { toString(): string } | number): number {
   return typeof v === "number" ? v : Number(v.toString());
 }
 
-async function loadProgram(provider: AnchorProvider): Promise<Program> {
+async function loadProgram(provider: AnchorProvider): Promise<any> {
   const res = await fetch("/idl/nowcast.json");
   if (!res.ok) throw new Error("Program IDL is not on this site yet");
   const idl = (await res.json()) as Idl & { address?: string };
   idl.address = PROGRAM_ID;
-  try {
-    return new Program(idl, provider);
-  } catch {
-    return new Program(idl, programId(), provider);
-  }
+  return new Program(idl, provider);
 }
 
 export function useNowcast() {
@@ -121,7 +117,7 @@ export function useNowcast() {
   }, [refreshBalance]);
 
   const run = useCallback(
-    async (label: string, fn: (program: Program, owner: PublicKey) => Promise<string>) => {
+    async (label: string, fn: (program: any, owner: PublicKey) => Promise<string>) => {
       if (!provider || !publicKey) {
         setError("Connect a devnet wallet first");
         return;
@@ -366,7 +362,7 @@ export function useNowcast() {
 
 function dummyWallet(connection: AnchorProvider["connection"]) {
   return {
-    publicKey: programId(),
+    publicKey: new PublicKey(PROGRAM_ID),
     signTransaction: async <T,>(tx: T) => tx,
     signAllTransactions: async <T,>(tx: T[]) => tx,
     payer: undefined as never,

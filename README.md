@@ -126,14 +126,28 @@ The ladder and the mark crank are one program, so a trade and the new expectatio
 
 | | |
 |---|---|
-| Cluster | Devnet |
+| Cluster | Devnet (binary built; see deploy note) |
 | Program id | `EN1Nc4fZXmW9mRjfgN4gFychMc8WkBNDRETn9C35T6DE` |
+| Deployer address | `33eXBZonNSQxMkwQrazFGVGKokUD3M5zJfuuw7LRALw9` |
+| Guardian address | `3Y9E6mr9iRbigTYMRmMGVbyiCo7iGUc4e6soT3Bmicpj` |
 | Test USDC mint | PDA `["usdc"]` under that program. Decimals 6. The app reads it from the config account. |
 | Faucet | 1,000 test USDC per call. Button in the app, or `faucet` in the program. |
 | Deployer / oracle | Public key is written to `web/lib/deployment.json` by the seed script. |
 | Guardian | A second key, not the oracle. Secret stays off git. See below. |
 
-The upgrade keypair is **not in git**. On the machine that deployed this build it lives at `~/.config/solana/id.json` (deployer and oracle) and `~/.config/solana/nowcast-guardian.json` (guardian). Copies for the owner are in the agent store `nowcast-devnet-keys/`, outside the repository. Lose the guardian key and a disputed market stays frozen, which is the fail-closed behavior.
+The upgrade keypair is **not in git**. It lives at `~/.config/solana/id.json` (deployer and oracle) and `~/.config/solana/nowcast-guardian.json` (guardian). Copies for the owner are in the agent store `nowcast-devnet-keys/`, outside the repository. Lose the guardian key and a disputed market stays frozen, which is the fail-closed behavior.
+
+**Deploy note.** `anchor test` passes on a local validator (ladder trade updates the mark, a long opens and closes, a dispute freezes settlement, and the guardian key resolves it). `next build` in `web/` succeeds. The devnet publish itself needs about 2 SOL on the deployer address above. The public devnet RPC no longer serves `solana airdrop` (HTTP 410, which the CLI reports as a rate limit), and the web faucet requires a captcha. Once that address has devnet SOL:
+
+```bash
+solana program deploy target/deploy/nowcast.so \
+  --program-id target/deploy/nowcast-keypair.json \
+  --url https://api.devnet.solana.com
+npm install
+node keeper/seed.mjs
+```
+
+`keeper/seed.mjs` writes `web/lib/deployment.json` with the mint and index addresses. Until that file exists, the app still derives every PDA from the program id.
 
 ## Run it
 

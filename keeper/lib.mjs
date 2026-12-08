@@ -1,4 +1,5 @@
 import * as anchor from "@coral-xyz/anchor";
+import BN from "bn.js";
 import { Connection, Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
@@ -14,7 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(__dirname, "..");
 export const PROGRAM_ID = new PublicKey("EN1Nc4fZXmW9mRjfgN4gFychMc8WkBNDRETn9C35T6DE");
 export const RPC = process.env.SOLANA_RPC || "https://api.devnet.solana.com";
-export const BN = anchor.BN;
+export { BN };
 
 export function loadKeypair(p) {
   const resolved = p.startsWith("~") ? path.join(os.homedir(), p.slice(1)) : p;

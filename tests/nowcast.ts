@@ -1,5 +1,6 @@
 import * as anchor from "@coral-xyz/anchor";
 import { Program } from "@coral-xyz/anchor";
+import BN from "bn.js";
 import {
   ASSOCIATED_TOKEN_PROGRAM_ID,
   TOKEN_PROGRAM_ID,
@@ -9,7 +10,6 @@ import { Keypair, PublicKey, SystemProgram } from "@solana/web3.js";
 import { expect } from "chai";
 
 const PROGRAM_ID = new PublicKey("EN1Nc4fZXmW9mRjfgN4gFychMc8WkBNDRETn9C35T6DE");
-const BN = anchor.BN;
 
 function pda(seeds: Buffer[]) {
   return PublicKey.findProgramAddressSync(seeds, PROGRAM_ID)[0];
@@ -93,6 +93,7 @@ describe("nowcast", () => {
       }
     }
 
+    await program.methods.crankMark().accounts({ index }).remainingAccounts(remaining()).rpc();
     const before = await program.account.index.fetch(index);
     const share = pda([Buffer.from("share"), strike(0).toBuffer(), payer.toBuffer()]);
     await program.methods
