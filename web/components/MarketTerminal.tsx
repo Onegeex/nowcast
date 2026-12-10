@@ -51,6 +51,10 @@ function Spark({ values }: { values?: number[] }) {
 }
 
 const LADDER_SHOWN = 5;
+// Official prints published after release, shown until the oracle proposes them on chain.
+const OFFICIAL: Record<string, { value: number; source: string }> = {
+  US_CPI_YOY: { value: 37000, source: "BLS CPI-U, 12-month NSA, released Dec 10 2026" },
+};
 
 export function MarketTerminal({ country, market }: { country: Country; market: MarketCfg }) {
   const chain = useNowcast();
@@ -288,6 +292,24 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
         </div>
       </header>
 
+      {now != null && now / 1000 >= market.release_ts && index?.status === 0 ? (
+        <div className="panel" style={{ margin: "0 0 8px", borderColor: "var(--gold)" }}>
+          {OFFICIAL[market.symbol] ? (
+            <>
+              <b>Official print: {(OFFICIAL[market.symbol].value / PRICE_SCALE).toFixed(2)}%</b>{" "}
+              <span className="chart-note">({OFFICIAL[market.symbol].source})</span>
+              <div className="chart-note" style={{ marginTop: 6 }}>
+                On-chain settlement is pending: the oracle key is offline, so the print has not been proposed to the program yet and the
+                market still shows Trading. Indicative settlement at this print: rungs at or above {(OFFICIAL[market.symbol].value / PRICE_SCALE).toFixed(2)}% pay NO, rungs below pay YES;
+                a long opened at the last mark ({mark != null ? fmtPct(mark) : "…"}%) would settle at{" "}
+                {mark != null ? fmtUsd(pnl(CONTRACT, mark, OFFICIAL[market.symbol].value)) : "…"} per contract.
+              </div>
+            </>
+          ) : (
+            <span className="chart-note">Release time reached. Waiting for the oracle to propose the official print; on-chain settlement is pending.</span>
+          )}
+        </div>
+      ) : null}
       <div className="term-grid">
         <section className="panel chart-cell">
             <header className="ph">
