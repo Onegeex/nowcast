@@ -57,13 +57,15 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
   const ranked = [...countries].filter((c) => c.latest_inflation_yoy != null).sort((a, b) => (b.latest_inflation_yoy || 0) - (a.latest_inflation_yoy || 0));
   const worst = ranked.slice(0, 8);
   const maxY = Math.log1p(worst[0]?.latest_inflation_yoy || 1);
-  const nextRelease = [...marketsDoc.markets].sort((a, b) => a.release_ts - b.release_ts)[0];
+  const liveMarkets = marketsDoc.markets.filter((m) => m.trading);
+  const nowSec = (now ?? Date.now()) / 1000;
+  const nextRelease = [...liveMarkets].filter((m) => m.release_ts > nowSec).sort((a, b) => a.release_ts - b.release_ts)[0] ?? liveMarkets[0];
   const seeded =
     marketsDoc.markets.reduce((s, m) => s + m.count * marketsDoc.seed_usdc, 0) + marketsDoc.vault_usdc;
   const us = countries.find((c) => c.iso3 === "USA");
   const usMark = marks.USA;
 
-  const tape = [...marketsDoc.markets, ...marketsDoc.markets];
+  const tape = [...liveMarkets, ...liveMarkets];
 
   return (
     <main className="wrap">
@@ -95,7 +97,7 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
             </div>
             <div>
               <span>US print in</span>
-              <b className="num">{now == null ? "—" : countdown((marketsDoc.markets.find((m) => m.symbol === "US_CPI_YOY") ?? nextRelease).release_ts, now)}</b>
+              <b className="num">{now == null ? "—" : countdown((liveMarkets.find((m) => m.iso3 === "USA") ?? nextRelease).release_ts, now)}</b>
             </div>
           </div>
         </div>
