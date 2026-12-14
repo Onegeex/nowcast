@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import marketsDoc from "@/data/markets.json";
 import centroids from "@/data/centroids.json";
-import { readMarkOnly } from "@/lib/chain";
+import { readMarksBatch } from "@/lib/chain";
 import { LadderPreview } from "./LadderPreview";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { countdown, fmtPct } from "@/lib/math";
@@ -31,19 +31,16 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
   useEffect(() => {
     let stop = false;
     async function pull() {
-      const rows = await Promise.all(
-        marketsDoc.markets.map(async (m) => {
-          try {
-            const mark = await readMarkOnly(connection, m.symbol);
-            return mark == null ? null : ([m.iso3, mark] as const);
-          } catch {
-            return null;
-          }
-        })
-      );
+      const live = marketsDoc.markets.filter((m) => m.trading);
+      let bySymbol: Record<string, number> = {};
+      try {
+        bySymbol = await readMarksBatch(connection, live.map((m) => m.symbol));
+      } catch {
+        return;
+      }
       if (stop) return;
       const next: Record<string, number> = {};
-      for (const row of rows) if (row) next[row[0]] = row[1];
+      for (const m of live) if (bySymbol[m.symbol] != null) next[m.iso3] = bySymbol[m.symbol];
       if (Object.keys(next).length) setMarks(next);
     }
     pull();

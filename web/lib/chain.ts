@@ -453,6 +453,25 @@ async function readWith(
   };
 }
 
+/** Marks for many indexes in a few getMultipleAccounts calls (100 accounts per call). */
+export async function readMarksBatch(connection: AnchorProvider["connection"], symbols: string[]): Promise<Record<string, number>> {
+  const provider = new AnchorProvider(connection, dummyWallet(connection), { commitment: "confirmed" });
+  const program = await loadProgram(provider);
+  const out: Record<string, number> = {};
+  for (let i = 0; i < symbols.length; i += 100) {
+    const chunk = symbols.slice(i, i + 100);
+    const infos = await connection.getMultipleAccountsInfo(chunk.map((s) => indexPda(s)));
+    infos.forEach((info, j) => {
+      if (!info) return;
+      try {
+        const acc = program.coder.accounts.decode("index", info.data) as { markPrice: Parameters<typeof num>[0] };
+        out[chunk[j]] = num(acc.markPrice);
+      } catch {}
+    });
+  }
+  return out;
+}
+
 export async function readMarkOnly(connection: AnchorProvider["connection"], symbol: string): Promise<number | null> {
   const provider = new AnchorProvider(connection, dummyWallet(connection), { commitment: "confirmed" });
   const program = await loadProgram(provider);

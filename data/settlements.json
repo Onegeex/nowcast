@@ -1,99 +1,123 @@
 {
-  "note": "Official prints proposed by the oracle key and finalized after the 10-minute challenge window. Argentina and Nigeria had not published November 2026 by 14 Dec 2026 and stay on the previous ladder.",
-  "settled": [
-    {
-      "symbol": "US_CPI_YOY",
-      "iso3": "USA",
-      "period": "2026-11",
-      "print_percent": 3.7,
-      "source": "BLS CPI-U, 12-month percent change, not seasonally adjusted",
-      "source_url": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
-      "propose_tx": "2PKPfthzsp9E4t1DyM1QCcNBYBuvUVQJjRiLS2yVY7hn9fD7F149tJXC5rbazEs3JQGP5sBXpVDQLyntDMfxEHxP",
-      "finalize_tx": "bhyqzCd3kWcbVSMUAMcSYXoNBEBCjM7kJ2cm8dgFaiJcSeEc72LkxeGU5syffob8rgFGsLksvbmTXiY6oS9reEM",
-      "next_symbol": "US_CPI_DEC26",
-      "next_release": "2027-01-13T13:30:00Z"
-    },
-    {
-      "symbol": "CN_CPI_YOY",
-      "iso3": "CHN",
-      "period": "2026-11",
-      "print_percent": 0.6,
-      "source": "NBS China CPI, year-on-year",
-      "source_url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261210_1966056.html",
-      "propose_tx": "2WYYjQe2w4BApvbGmF7qmEfarVtNYWndofd8abAv1vTzXLd3AewULHt2w38pDVQebyFgMoi8BtHvyj4Y2dVgRQxm",
-      "finalize_tx": "3gaHqy6gPuDzadG3HAMVXSo17fNarfS2E29zZHNKPHJHoYsz89EjoHFZKNU7zw1UKXoJog2ZMTzqAQuXZc7b7T4T",
-      "next_symbol": "CN_CPI_DEC26",
-      "next_release": "2027-01-09T01:30:00Z"
-    },
-    {
-      "symbol": "NLD_CPI_YOY",
-      "iso3": "NLD",
-      "period": "2026-11",
-      "print_percent": 3.4,
-      "source": "CBS Netherlands CPI, annual rate of change",
-      "source_url": "https://www.cbs.nl/en-gb/news/2026/50/inflation-down-to-3-4-percent-in-november",
-      "propose_tx": "2XuqUR3r2XmtXfvM7C4HX9vf2kxDme7dnWTwiDq5SLiyLe1B7Fm6vK2Tx3cw31Kod2Kd7cEA4uM78MC6T9FVQLri",
-      "finalize_tx": "5Nc5f6ouqdw2DqPrD8eFoZMRQRQKdJZEvwbTuxQs2zeoh1TmiDYPLZ2iBg1dSNAudmNvppzXj1NWnxRYJbGVs3DW",
-      "next_symbol": "NLD_CPI_DEC26",
-      "next_release": "2027-01-08T06:30:00Z"
-    },
-    {
-      "symbol": "BRA_CPI_YOY",
-      "iso3": "BRA",
-      "period": "2026-11",
-      "print_percent": 4.82,
-      "source": "IBGE IPCA, 12-month change",
-      "source_url": "https://agenciadenoticias.ibge.gov.br/en/agencia-press-room/2185-news-agency/releases-en/49024-ipca-stays-at-0-36-in-november",
-      "propose_tx": "2sC1TyHxvTfYBqw8b6Hgx4JfpKPVxSJ5UPrYbAFuTKcuehNZ99aZCBdW3XnPBcmEvEDYTZ2saR8QDNqM4syinK9R",
-      "finalize_tx": "2tzXHJXbrVVDX2pgXcBqkLd2ZZKRu9QP4Qq1C2tnJQtTV1RB1LnCuq8gAD9zzfUbBMKPRL9mPr8d7d7q2mA7rRGT",
-      "next_symbol": "BRA_CPI_DEC26",
-      "next_release": "2027-01-12T12:00:00Z"
-    },
-    {
-      "symbol": "FRA_CPI_YOY",
-      "iso3": "FRA",
-      "period": "2026-11",
-      "print_percent": 2.8,
-      "source": "INSEE CPI, year-on-year, final November 2026",
-      "source_url": "https://www.insee.fr/en/statistiques/9189497",
-      "propose_tx": "4SHGrj1ULxy9EtXiKqJasTdWErwL7q6chJpGJwsKqNgTMn8VudY9LXa4cwrXueyGPmok2ryFfUBNmyKJgFyyh49J",
-      "finalize_tx": "4KfmTgfeUtDXZ8w3tjcayB7KG5mKJmNw4y24zNKKAUQeo7F44dzZJmP9uHQr17yKFF5cCG5oPStijHsUz3Kq6Pz2",
-      "next_symbol": "FRA_CPI_DEC26",
-      "next_release": "2027-01-15T07:45:00Z"
-    },
-    {
-      "symbol": "MEX_CPI_YOY",
-      "iso3": "MEX",
-      "period": "2026-11",
-      "print_percent": 3.88,
-      "source": "INEGI INPC, annual inflation",
-      "source_url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/inpc/inpc_2q2026_12.pdf",
-      "propose_tx": "2vpLJMo5HH1QVELQo86FCBjzkxG9qmn618aFjcaUvW66LSBx3wZ9rg3MEpY5tRfHEvJHEdLQNZR4jofv49RRYuXN",
-      "finalize_tx": "4tq8VFiC3jqNocM32H7ZKTo1FK5eBEvfwgTzYq7EMsNLr9vM4pvczAxxj45PGdTcPZTWPWiRyYCKdKa3akaQS7P1",
-      "next_symbol": "MEX_CPI_DEC26",
-      "next_release": "2027-01-07T14:00:00Z"
-    },
-    {
-      "symbol": "EGY_CPI_YOY",
-      "iso3": "EGY",
-      "period": "2026-11",
-      "print_percent": 14.1,
-      "source": "CAPMAS Egypt CPI, annual rate for the republic",
-      "source_url": "https://www.capmas.gov.eg/mediaLanding/news/13581",
-      "propose_tx": "b2MHkyv1DPiUDrxcmB9neaQPord1oA2ryfRREHinPv8sG2hKSUN7ZS6dGShYbbZYVTB9oQXEuhiBNQUv1uaaLEu",
-      "finalize_tx": "63yzPS92MAJbZ71ih7N54Q8T9rEi4jGadNB8stXeRdN5s5tJ68dGWAVRb8d1LPG85i8jEzjGrubw7jchfxDnTPXC",
-      "next_symbol": "EGY_CPI_DEC26",
-      "next_release": "2027-01-10T16:00:00Z"
-    }
-  ],
-  "left_trading": [
-    {
-      "symbol": "AR_CPI_YOY",
-      "reason": "INDEC publishes the November 2026 IPC on 15 Dec 2026 at 16:00 America/Argentina/Buenos_Aires. No official print yet."
-    },
-    {
-      "symbol": "NG_CPI_YOY",
-      "reason": "NBS November 2026 CPI is scheduled for 15 Dec 2026. Headline remains the October print, 14.06%, food 19.13%."
-    }
-  ]
+ "note": "Official prints proposed by the oracle key and finalized after the 10-minute challenge window. Argentina, Nigeria and Russia had not published November 2026 by 14 Dec 2026 (Rosstat moved its November release to 16 Dec) and stay on the previous ladder.",
+ "settled": [
+  {
+   "symbol": "US_CPI_YOY",
+   "iso3": "USA",
+   "period": "2026-11",
+   "print_percent": 3.7,
+   "source": "BLS CPI-U, 12-month percent change, not seasonally adjusted",
+   "source_url": "https://www.bls.gov/news.release/archives/cpi_12102026.htm",
+   "propose_tx": "2PKPfthzsp9E4t1DyM1QCcNBYBuvUVQJjRiLS2yVY7hn9fD7F149tJXC5rbazEs3JQGP5sBXpVDQLyntDMfxEHxP",
+   "finalize_tx": "bhyqzCd3kWcbVSMUAMcSYXoNBEBCjM7kJ2cm8dgFaiJcSeEc72LkxeGU5syffob8rgFGsLksvbmTXiY6oS9reEM",
+   "next_symbol": "US_CPI_DEC26",
+   "next_release": "2027-01-13T13:30:00Z"
+  },
+  {
+   "symbol": "CN_CPI_YOY",
+   "iso3": "CHN",
+   "period": "2026-11",
+   "print_percent": 0.6,
+   "source": "NBS China CPI, year-on-year",
+   "source_url": "https://www.stats.gov.cn/english/PressRelease/202612/t20261210_1966056.html",
+   "propose_tx": "2WYYjQe2w4BApvbGmF7qmEfarVtNYWndofd8abAv1vTzXLd3AewULHt2w38pDVQebyFgMoi8BtHvyj4Y2dVgRQxm",
+   "finalize_tx": "3gaHqy6gPuDzadG3HAMVXSo17fNarfS2E29zZHNKPHJHoYsz89EjoHFZKNU7zw1UKXoJog2ZMTzqAQuXZc7b7T4T",
+   "next_symbol": "CN_CPI_DEC26",
+   "next_release": "2027-01-09T01:30:00Z"
+  },
+  {
+   "symbol": "NLD_CPI_YOY",
+   "iso3": "NLD",
+   "period": "2026-11",
+   "print_percent": 3.4,
+   "source": "CBS Netherlands CPI, annual rate of change",
+   "source_url": "https://www.cbs.nl/en-gb/news/2026/50/inflation-down-to-3-4-percent-in-november",
+   "propose_tx": "2XuqUR3r2XmtXfvM7C4HX9vf2kxDme7dnWTwiDq5SLiyLe1B7Fm6vK2Tx3cw31Kod2Kd7cEA4uM78MC6T9FVQLri",
+   "finalize_tx": "5Nc5f6ouqdw2DqPrD8eFoZMRQRQKdJZEvwbTuxQs2zeoh1TmiDYPLZ2iBg1dSNAudmNvppzXj1NWnxRYJbGVs3DW",
+   "next_symbol": "NLD_CPI_DEC26",
+   "next_release": "2027-01-08T06:30:00Z"
+  },
+  {
+   "symbol": "BRA_CPI_YOY",
+   "iso3": "BRA",
+   "period": "2026-11",
+   "print_percent": 4.82,
+   "source": "IBGE IPCA, 12-month change",
+   "source_url": "https://agenciadenoticias.ibge.gov.br/en/agencia-press-room/2185-news-agency/releases-en/49024-ipca-stays-at-0-36-in-november",
+   "propose_tx": "2sC1TyHxvTfYBqw8b6Hgx4JfpKPVxSJ5UPrYbAFuTKcuehNZ99aZCBdW3XnPBcmEvEDYTZ2saR8QDNqM4syinK9R",
+   "finalize_tx": "2tzXHJXbrVVDX2pgXcBqkLd2ZZKRu9QP4Qq1C2tnJQtTV1RB1LnCuq8gAD9zzfUbBMKPRL9mPr8d7d7q2mA7rRGT",
+   "next_symbol": "BRA_CPI_DEC26",
+   "next_release": "2027-01-12T12:00:00Z"
+  },
+  {
+   "symbol": "FRA_CPI_YOY",
+   "iso3": "FRA",
+   "period": "2026-11",
+   "print_percent": 2.8,
+   "source": "INSEE CPI, year-on-year, final November 2026",
+   "source_url": "https://www.insee.fr/en/statistiques/9189497",
+   "propose_tx": "4SHGrj1ULxy9EtXiKqJasTdWErwL7q6chJpGJwsKqNgTMn8VudY9LXa4cwrXueyGPmok2ryFfUBNmyKJgFyyh49J",
+   "finalize_tx": "4KfmTgfeUtDXZ8w3tjcayB7KG5mKJmNw4y24zNKKAUQeo7F44dzZJmP9uHQr17yKFF5cCG5oPStijHsUz3Kq6Pz2",
+   "next_symbol": "FRA_CPI_DEC26",
+   "next_release": "2027-01-15T07:45:00Z"
+  },
+  {
+   "symbol": "MEX_CPI_YOY",
+   "iso3": "MEX",
+   "period": "2026-11",
+   "print_percent": 3.88,
+   "source": "INEGI INPC, annual inflation",
+   "source_url": "https://www.inegi.org.mx/contenidos/saladeprensa/boletines/2026/inpc/inpc_2q2026_12.pdf",
+   "propose_tx": "2vpLJMo5HH1QVELQo86FCBjzkxG9qmn618aFjcaUvW66LSBx3wZ9rg3MEpY5tRfHEvJHEdLQNZR4jofv49RRYuXN",
+   "finalize_tx": "4tq8VFiC3jqNocM32H7ZKTo1FK5eBEvfwgTzYq7EMsNLr9vM4pvczAxxj45PGdTcPZTWPWiRyYCKdKa3akaQS7P1",
+   "next_symbol": "MEX_CPI_DEC26",
+   "next_release": "2027-01-07T14:00:00Z"
+  },
+  {
+   "symbol": "EGY_CPI_YOY",
+   "iso3": "EGY",
+   "period": "2026-11",
+   "print_percent": 14.1,
+   "source": "CAPMAS Egypt CPI, annual rate for the republic",
+   "source_url": "https://www.capmas.gov.eg/mediaLanding/news/13581",
+   "propose_tx": "b2MHkyv1DPiUDrxcmB9neaQPord1oA2ryfRREHinPv8sG2hKSUN7ZS6dGShYbbZYVTB9oQXEuhiBNQUv1uaaLEu",
+   "finalize_tx": "63yzPS92MAJbZ71ih7N54Q8T9rEi4jGadNB8stXeRdN5s5tJ68dGWAVRb8d1LPG85i8jEzjGrubw7jchfxDnTPXC",
+   "next_symbol": "EGY_CPI_DEC26",
+   "next_release": "2027-01-10T16:00:00Z"
+  },
+  {
+   "symbol": "IND_CPI_YOY",
+   "iso3": "IND",
+   "period": "2026-11",
+   "print_percent": 6.17,
+   "source": "MoSPI CPI (base 2024=100), all-India year-on-year, provisional November 2026",
+   "source_url": "https://www.mospi.gov.in/",
+   "propose_tx": "5XDtApvSDGeCFxG5NptThdWXjHn2bBpZpCxFaT2722FGCJFWGD62DBx3426tnwsKLWnxRCugESkZN8oSAqt1ourE",
+   "finalize_tx": "3tmKrNTHHfj2r8R5idU1nn8yzpkTuxvmaTnC7pUPsQopCx9nrGppLiCELLSLRXy6QEtezU7TaKfPKj9sPyirijqi",
+   "next_symbol": null,
+   "next_release": null
+  },
+  {
+   "symbol": "MDA_CPI_YOY",
+   "iso3": "MDA",
+   "period": "2026-11",
+   "print_percent": 11.52,
+   "source": "BNS Moldova CPI, annual rate (National Bank of Moldova figure 11.52%)",
+   "source_url": "https://statistica.gov.md/",
+   "propose_tx": "3raDmLp5FG3h5L9cqT9gbTc4b2RfTHJGNEZfu5RXEdZUJV1HF9mTZw6EPFNVqeubLAC84sj9uG1f9dLjtH4jG3sP",
+   "finalize_tx": "4pq2bkiX5gEK5Ctoa6r8sMsM9fkTxLdNSq795GpqmTjuNeAuYeydHywFsRG4emYMGRXp3Q8kqHxK75ue94tCRYok",
+   "next_symbol": null,
+   "next_release": null
+  }
+ ],
+ "left_trading": [
+  {
+   "symbol": "AR_CPI_YOY",
+   "reason": "INDEC publishes the November 2026 IPC on 15 Dec 2026 at 16:00 America/Argentina/Buenos_Aires. No official print yet."
+  },
+  {
+   "symbol": "NG_CPI_YOY",
+   "reason": "NBS November 2026 CPI is scheduled for 15 Dec 2026. Headline remains the October print, 14.06%, food 19.13%."
+  }
+ ]
 }
