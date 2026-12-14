@@ -34,7 +34,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Centre of the target curve per market (scaled, 10000 = 1pp). US leans toward the
 // ~4.13% arithmetic case noted in countries.json; others sit on the latest print.
-const CENTRE = { US_CPI_YOY: 39500 };
+const CENTRE = {};
 
 function survival(k, mean, sigmaPp) {
   const z = (k / 10000 - mean / 10000) / sigmaPp;
@@ -98,7 +98,14 @@ function sizeFor(y, n, p) {
   return { isYes: false, dx: newYes > y ? newYes - y : 0n };
 }
 
+async function topUp() {
+  const bal = Number(await usdcBalance(connection, kp.publicKey, mint));
+  if (bal < 600_000_000) await faucet(2);
+}
+
 async function shapeMarket(m) {
+  if (m.trading === false) return;
+  await topUp();
   const index = indexPda(m.symbol);
   const idx = await program.account.index.fetch(index);
   if (idx.status !== 0) return console.log(`skip ${m.symbol} status ${idx.status}`);
@@ -160,8 +167,14 @@ async function tape(rounds) {
 }
 
 await ensureSol();
-await faucet(5);
-for (const m of markets.markets) await shapeMarket(m);
-await tape(Number(process.env.SHAPE_ROUNDS || 25));
-for (const m of markets.markets) await shapeMarket(m); // re-straighten after the tape
+await faucet(3);
+const only = process.env.SHAPE_ONLY ? new Set(process.env.SHAPE_ONLY.split(",")) : null;
+let n = 0;
+for (const m of markets.markets) {
+  if (only && !only.has(m.symbol)) continue;
+  try { await shapeMarket(m); } catch (e) { console.log(`market fail ${m.symbol}: ${e.message?.split("\n")[0]}`); }
+  if (++n % 10 === 0) console.log(`progress ${n}/${markets.markets.length}`);
+}
+const rounds = Number(process.env.SHAPE_ROUNDS || 0);
+if (rounds) await tape(rounds);
 console.log("done");
