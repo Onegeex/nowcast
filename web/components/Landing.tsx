@@ -102,7 +102,7 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
       </section>
 
       <div className="tape" aria-hidden>
-        <div className="tape-track">
+        <div className="tape-track" style={{ animationDuration: `${Math.max(40, liveMarkets.length * 2.8)}s` }}>
           {tape.map((m, i) => {
             const c = countries.find((x) => x.iso3 === m.iso3);
             const mark = marks[m.iso3];

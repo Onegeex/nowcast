@@ -219,6 +219,8 @@ h1 {
 }
 .tape-track { display: flex; gap: 28px; width: max-content; animation: marquee 42s linear infinite; padding: 10px 0; }
 .tape-track b { color: var(--gold); }
+.tape:hover .tape-track { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .tape-track { animation: none; } }
 @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
 
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 8px 0 22px; }
