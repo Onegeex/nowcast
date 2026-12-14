@@ -1,5 +1,5 @@
 {
- "note": "Official prints proposed by the oracle key and finalized after the 10-minute challenge window. Argentina, Nigeria and Russia had not published November 2026 by 14 Dec 2026 (Rosstat moved its November release to 16 Dec) and stay on the previous ladder.",
+ "note": "Official prints proposed by the oracle key and finalized after the 10-minute challenge window. Argentina, Nigeria, Russia and Ecuador had not published November 2026 by 14 Dec 2026 (Rosstat moved its November release to 16 Dec) and stay on the previous ladder.",
  "settled": [
   {
    "symbol": "US_CPI_YOY",
@@ -106,6 +106,30 @@
    "source_url": "https://statistica.gov.md/",
    "propose_tx": "3raDmLp5FG3h5L9cqT9gbTc4b2RfTHJGNEZfu5RXEdZUJV1HF9mTZw6EPFNVqeubLAC84sj9uG1f9dLjtH4jG3sP",
    "finalize_tx": "4pq2bkiX5gEK5Ctoa6r8sMsM9fkTxLdNSq795GpqmTjuNeAuYeydHywFsRG4emYMGRXp3Q8kqHxK75ue94tCRYok",
+   "next_symbol": null,
+   "next_release": null
+  },
+  {
+   "symbol": "CAN_CPI_YOY",
+   "iso3": "CAN",
+   "period": "2026-11",
+   "print_percent": 2.4,
+   "source": "Statistics Canada CPI, 12-month change, not seasonally adjusted",
+   "source_url": "https://www150.statcan.gc.ca/n1/daily-quotidien/261214/dq261214a-eng.htm",
+   "propose_tx": "Yg3qVHwzNLpsruhCVHXc3bd1RTC3Pp37Q2p3gmUoqVi9upmELjMtWYUEup1bMdqZc1mBoEUZEoqM97Ba24HbzmU",
+   "finalize_tx": "55pSkdqcNZFGvwUFqMAtfHdnzoVnXyKDawmhnXQL5i1piVhr388znMb8aYSmwNvQoEPKY5AXX192J2hSPc79xK9M",
+   "next_symbol": null,
+   "next_release": null
+  },
+  {
+   "symbol": "FIN_CPI_YOY",
+   "iso3": "FIN",
+   "period": "2026-11",
+   "print_percent": 3.2,
+   "source": "Statistics Finland CPI, year-on-year",
+   "source_url": "https://stat.fi/en/topic/prices-and-costs",
+   "propose_tx": "2RMgwfzRT5QJWa2uWpYa4GqX1PfMC2n5ropAv3CoJ9c3nFcqx2UYEsbJZhY3zz9cnPsJ8hufThEekfoyiqixHmbS",
+   "finalize_tx": "v4SzLJZP14phMsnezhTmm1tSLYfMKJtey8iH4Gc4NNerehacf6SiuZFKVJdJsmS2pe3zgaN8ddN4rJj7j17zFL1",
    "next_symbol": null,
    "next_release": null
   }
