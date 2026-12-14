@@ -19,10 +19,10 @@ import {
   pnl,
 } from "@/lib/math";
 import deployment from "@/lib/deployment.json";
-import { fetchHistory, type ChainHistory } from "@/lib/history";
-import { readMarkOnly } from "@/lib/chain";
+import { fetchHistory, peekHistory, type ChainHistory } from "@/lib/history";
 import { flagEmoji, type Country } from "@/lib/types";
 import { CandleChart } from "./CandleChart";
+import { MarketList } from "./MarketList";
 import { DistributionChart } from "./DistributionChart";
 import { Num } from "./Num";
 import { Toasts } from "./Toasts";
@@ -30,25 +30,6 @@ import { Toasts } from "./Toasts";
 type MarketCfg = (typeof marketsDoc.markets)[number];
 const iso2 = new Map((centroids as { iso3: string; iso2: string }[]).map((c) => [c.iso3, c.iso2]));
 const STATUS = ["Trading", "Print proposed", "Disputed · frozen", "Settled"];
-
-function Spark({ values }: { values?: number[] }) {
-  if (!values || values.length < 2) return <svg className="spark" viewBox="0 0 72 20" aria-hidden />;
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const d = values
-    .map((v, i) => {
-      const x = (i / (values.length - 1)) * 72;
-      const y = 18 - ((v - min) / (max - min || 1)) * 16;
-      return `${i ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
-  const up = values[values.length - 1] >= values[0];
-  return (
-    <svg className="spark" viewBox="0 0 72 20" aria-hidden>
-      <path d={d} fill="none" stroke={up ? "#3ee0a2" : "#ff5d73"} strokeWidth="1.6" />
-    </svg>
-  );
-}
 
 const LADDER_SHOWN = 5;
 // Official prints published after release, shown until the oracle proposes them on chain.
@@ -75,8 +56,6 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
   const [tab, setTab] = useState<"pos" | "hold" | "trades" | "settle">("trades");
   const [hist, setHist] = useState<ChainHistory | null>(null);
   const [histFailed, setHistFailed] = useState(false);
-  const [switchMarks, setSwitchMarks] = useState<Record<string, number>>({});
-  const [sparks, setSparks] = useState<Record<string, number[]>>({});
   const [histLoading, setHistLoading] = useState(true);
   const [sheet, setSheet] = useState(false);
 
@@ -116,6 +95,13 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
   useEffect(() => {
     let stop = false;
     const addr = deployment.markets.find((m) => m.symbol === market.symbol)?.index;
+    if (addr) {
+      const cached = peekHistory(addr);
+      if (cached) {
+        setHist(cached);
+        setHistLoading(false);
+      }
+    }
     async function load() {
       if (!addr) return;
       try {
@@ -140,41 +126,22 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
     };
   }, [connection, market.symbol]);
 
-  useEffect(() => {
-    let stop = false;
-    async function load() {
-      const rows = await Promise.all(
-        marketsDoc.markets.map(async (m) => {
-          try {
-            const v = await readMarkOnly(connection, m.symbol);
-            return v == null ? null : ([m.iso3, v] as const);
-          } catch {
-            return null;
-          }
-        })
-      );
-      if (stop) return;
-      const next: Record<string, number> = {};
-      for (const row of rows) if (row) next[row[0]] = row[1];
-      setSwitchMarks(next);
-      for (const m of marketsDoc.markets) {
-        if (stop) return;
-        const addr = deployment.markets.find((d) => d.symbol === m.symbol)?.index;
-        if (!addr) continue;
-        const hist = await fetchHistory(connection, addr, 12).catch(() => null);
-        if (stop || !hist) continue;
-        setSparks((prev) => ({ ...prev, [m.iso3]: hist.prices }));
-      }
-    }
-    load();
-    const id = setInterval(load, 20000);
-    return () => {
-      stop = true;
-      clearInterval(id);
-    };
-  }, [connection]);
-
   const mark = index?.mark ?? null;
+  useEffect(() => {
+    if (mark == null) return;
+    try {
+      const saved = JSON.parse(localStorage.getItem("nowcast-marks") || "{}") as Record<string, number>;
+      saved[country.iso3] = mark;
+      localStorage.setItem("nowcast-marks", JSON.stringify(saved));
+      if (hist?.change24h != null) {
+        const ch = JSON.parse(localStorage.getItem("nowcast-changes") || "{}") as Record<string, number>;
+        ch[country.iso3] = hist.change24h;
+        localStorage.setItem("nowcast-changes", JSON.stringify(ch));
+      }
+    } catch {
+      /* ignore */
+    }
+  }, [mark, hist, country.iso3]);
   const printScaled = country.latest_inflation_yoy != null ? Math.round(country.latest_inflation_yoy * PRICE_SCALE) : null;
   const size = Math.max(1, Math.round(contracts)) * CONTRACT;
   const mm = index && now != null
@@ -206,7 +173,7 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
 
   const curve = useMemo(() => clampSurvival(rungs.map((r) => r.probability)), [rungs]);
   // Collapsed ladder: the strikes nearest the live mark; toggle shows the full grid.
-  const [ladderOpen, setLadderOpen] = useState(false);
+  const [ladderOpen, setLadderOpen] = useState(true);
   const visibleIds = useMemo(() => {
     const ref = mark ?? market.latest_scaled;
     const near = [...rungs].sort((a, b) => Math.abs(a.strike - ref) - Math.abs(b.strike - ref)).slice(0, LADDER_SHOWN);
@@ -235,34 +202,19 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
 
   return (
     <main className="desk">
-      <nav className="switcher">
-        {marketsDoc.markets.map((m) => {
-          const c = switchMarks[m.iso3];
-          const active = m.iso3 === country.iso3;
-          return (
-            <a key={m.iso3} href={`/country/${m.iso3}`} className={active ? "sw on" : "sw"}>
-              <span>
-                <em>{m.iso3}</em>
-                <b className="num">{c != null ? `${(c / PRICE_SCALE).toFixed(2)}%` : "…"}</b>
-              </span>
-              <Spark values={sparks[m.iso3]} />
-            </a>
-          );
-        })}
-      </nav>
+      <MarketList active={country.iso3} />
       <header className="term-head">
-        <div>
-          <div className="kicker">{market.symbol} · devnet</div>
+        <div className="term-id">
+          <div className="kicker">{market.symbol} · devnet{market.release_estimated ? " · release estimated" : ""}</div>
           <h1>
             {flagEmoji(iso2.get(country.iso3))} {country.name}
           </h1>
-          <div className="meta">{country.headline_issue}</div>
+        </div>
+        <div className="live-mark">
+          <span>Live mark</span>
+          <b>{mark == null ? "—" : <Num value={mark / PRICE_SCALE} suffix="%" />}</b>
         </div>
         <div className="figures">
-          <div>
-            <span>Live mark</span>
-            <b>{mark == null ? "—" : <Num value={mark / PRICE_SCALE} suffix="%" />}</b>
-          </div>
           <div>
             <span>24h</span>
             <b className={flash}>
@@ -292,6 +244,17 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
         </div>
       </header>
 
+      {market.settled_print != null ? (
+        <section className="panel settled-card">
+          <h2>Last settled</h2>
+          <p>
+            <b className="num">{Number(market.settled_print).toFixed(2)}%</b> {market.settled_period}
+            {market.settled_source ? <> · {market.settled_source}</> : null}
+          </p>
+          {market.settled_source_url ? <a href={market.settled_source_url}>{market.settled_source_url}</a> : null}
+          {"settlement_tx" in market && market.settlement_tx ? <p className="chart-note"><a href={`https://explorer.solana.com/tx/${String(market.settlement_tx)}?cluster=devnet`}>Settlement tx</a></p> : null}
+        </section>
+      ) : null}
       {now != null && now / 1000 >= market.release_ts && index?.status === 0 ? (
         <div className="panel" style={{ margin: "0 0 8px", borderColor: "var(--gold)" }}>
           {OFFICIAL[market.symbol] ? (
@@ -357,8 +320,10 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
                         {curve[i] != null ? `${(curve[i] * 100).toFixed(1)}` : "—"}
                       </td>
                       <td>
-                        <button className="btn mint slim" disabled={!!chain.busy || index?.status !== 0} onClick={() => chain.buy(market.symbol, market.count, r.id, true, Math.round(ticket * 1_000_000))}>YES</button>{" "}
-                        <button className="btn rose slim" disabled={!!chain.busy || index?.status !== 0} onClick={() => chain.buy(market.symbol, market.count, r.id, false, Math.round(ticket * 1_000_000))}>NO</button>
+                        <span className="yn">
+                          <button className="pill-yes" disabled={!!chain.busy || index?.status !== 0} onClick={() => chain.buy(market.symbol, market.count, r.id, true, Math.round(ticket * 1_000_000))}>YES</button>
+                          <button className="pill-no" disabled={!!chain.busy || index?.status !== 0} onClick={() => chain.buy(market.symbol, market.count, r.id, false, Math.round(ticket * 1_000_000))}>NO</button>
+                        </span>
                         {r.yesShares || r.noShares ? <span className="hold-tag" title={`You hold ${(r.yesShares / 1e6).toFixed(2)} YES · ${(r.noShares / 1e6).toFixed(2)} NO`}>held</span> : null}
                       </td>
                     </tr>
@@ -412,8 +377,22 @@ export function MarketTerminal({ country, market }: { country: Country; market: 
               <button className="btn ghost" disabled={!!chain.busy || !position} onClick={() => chain.closePosition(market.symbol, market.count)}>Close</button>
             </div>
           </section>
+          <section className="panel tape-feed">
+            <h2>Prints</h2>
+            <ul>
+              {(hist?.trades || []).slice(0, 8).map((t) => (
+                <li key={t.sig}>
+                  <b className={t.kind === "SHORT" ? "down" : "up"}>{t.kind}</b>
+                  <span className="num">{t.price.toFixed(2)}%</span>
+                  <span className="num">{t.size.toFixed(1)}</span>
+                  <a href={`https://explorer.solana.com/tx/${t.sig}?cluster=devnet`}>tx</a>
+                </li>
+              ))}
+              {!hist?.trades.length ? <li className="chart-note">Waiting for prints.</li> : null}
+            </ul>
+          </section>
 
-          <section className="panel" style={{ marginTop: 12 }}>
+          <section className="panel" style={{ marginTop: 8 }}>
             <h2>Position</h2>
             {position && mark != null ? (
               <div className="quotes">

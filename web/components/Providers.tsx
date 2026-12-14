@@ -7,6 +7,7 @@ import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { DemoKeyWallet } from "@/lib/demoWallet";
 import { RPC_ENDPOINT } from "@/lib/deployment";
+import { connectionConfig } from "@/lib/rpc";
 import "@solana/wallet-adapter-react-ui/styles.css";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -19,7 +20,7 @@ export function Providers({ children }: { children: ReactNode }) {
     [demo]
   );
   return (
-    <ConnectionProvider endpoint={RPC_ENDPOINT}>
+    <ConnectionProvider endpoint={RPC_ENDPOINT} config={connectionConfig}>
       <WalletProvider wallets={wallets} autoConnect>
         <WalletModalProvider>{children}</WalletModalProvider>
       </WalletProvider>

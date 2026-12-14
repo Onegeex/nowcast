@@ -44,6 +44,29 @@ function asNum(v: unknown): number {
 
 const PROGRAM = new PublicKey(PROGRAM_ID);
 const cache = new Map<string, { at: number; data: ChainHistory }>();
+const LS = "nowcast-hist-v1";
+
+export function peekHistory(index: string): ChainHistory | null {
+  for (const [key, hit] of cache) if (key.startsWith(index)) return hit.data;
+  if (typeof window === "undefined") return null;
+  try {
+    const all = JSON.parse(localStorage.getItem(LS) || "{}") as Record<string, ChainHistory>;
+    return all[index] || null;
+  } catch {
+    return null;
+  }
+}
+
+function remember(index: string, data: ChainHistory) {
+  if (typeof window === "undefined") return;
+  try {
+    const all = JSON.parse(localStorage.getItem(LS) || "{}") as Record<string, ChainHistory>;
+    all[index] = data;
+    localStorage.setItem(LS, JSON.stringify(all));
+  } catch {
+    /* ignore quota */
+  }
+}
 
 function bucket(t: number, sec: number) {
   return Math.floor(t / sec) * sec;
@@ -144,5 +167,6 @@ export async function fetchHistory(connection: Connection, index: string, limit 
     volume24h: inDay.reduce((s, p) => s + p.volume, 0),
   };
   cache.set(key, { at: Date.now(), data });
+  remember(index, data);
   return data;
 }

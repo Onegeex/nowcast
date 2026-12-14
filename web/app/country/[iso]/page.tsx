@@ -16,7 +16,9 @@ export default async function CountryPage({ params }: { params: Promise<{ iso: s
   const code = iso.toUpperCase();
   const country = (dataset.countries as Country[]).find((c) => c.iso3 === code && !c.is_aggregate);
   if (!country) notFound();
-  const market = marketsDoc.markets.find((m) => m.iso3 === code);
+  const market = marketsDoc.markets
+    .filter((m) => m.iso3 === code && m.trading !== false)
+    .sort((a, b) => b.release_ts - a.release_ts)[0];
   if (market) return <MarketTerminal country={country} market={market} />;
   return <CountryBrief country={country} />;
 }

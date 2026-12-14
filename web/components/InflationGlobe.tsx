@@ -6,6 +6,7 @@ import { feature } from "topojson-client";
 import centroids from "@/data/centroids.json";
 import isoNumeric from "@/data/iso-numeric.json";
 import world from "@/data/countries-110m.json";
+import marketsDoc from "@/data/markets.json";
 import { heatHex, type Country } from "@/lib/types";
 import { WorldMap } from "./WorldMap";
 
@@ -13,8 +14,8 @@ const Globe = dynamic(() => import("react-globe.gl"), { ssr: false, loading: () 
 
 const cents = new Map((centroids as { iso3: string; lat: number; lon: number }[]).map((c) => [c.iso3, c]));
 const numeric = isoNumeric as Record<string, string>;
-const LIVE_ORDER = ["USA", "CHN", "ARG", "NGA"];
-const LIVE = new Set(LIVE_ORDER);
+const LIVE_ORDER = ["USA", "CHN", "ARG", "NGA", "VEN", "TUR", "BRA", "IND"];
+const LIVE = new Set(marketsDoc.markets.map((m) => m.iso3));
 
 export function InflationGlobe({ countries }: { countries: Country[] }) {
   const [webgl, setWebgl] = useState<boolean | null>(null);

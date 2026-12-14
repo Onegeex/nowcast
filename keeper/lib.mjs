@@ -15,6 +15,24 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const ROOT = path.join(__dirname, "..");
 export const PROGRAM_ID = new PublicKey("EN1Nc4fZXmW9mRjfgN4gFychMc8WkBNDRETn9C35T6DE");
 export const RPC = process.env.SOLANA_RPC || "https://api.devnet.solana.com";
+const RPCS = [RPC, "https://solana-devnet.api.onfinality.io/public", "https://devnet.rpcpool.com"].filter((v, i, a) => a.indexOf(v) === i);
+let rpcCursor = 0;
+const rpcFetch = async (_url, init) => {
+  let last = null;
+  for (let n = 0; n < RPCS.length; n++) {
+    const url = RPCS[rpcCursor % RPCS.length];
+    try {
+      const res = await fetch(url, init);
+      if (res.status !== 429 && res.status !== 503) return res;
+      last = res;
+    } catch {
+      last = null;
+    }
+    rpcCursor++;
+    await new Promise((r) => setTimeout(r, 250 * (n + 1)));
+  }
+  return last || fetch(RPCS[0], init);
+};
 export { BN };
 
 export function loadKeypair(p) {
@@ -91,7 +109,7 @@ export function remainingStrikes(index, count, writable = false) {
 }
 
 export function makeProgram(keypair) {
-  const connection = new Connection(RPC, "confirmed");
+  const connection = new Connection(RPC, { commitment: "confirmed", fetch: rpcFetch, disableRetryOnRateLimit: true });
   const wallet = new anchor.Wallet(keypair);
   const provider = new anchor.AnchorProvider(connection, wallet, { commitment: "confirmed" });
   const idl = loadIdl();
