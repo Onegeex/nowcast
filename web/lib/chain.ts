@@ -458,9 +458,14 @@ export async function readMarksBatch(connection: AnchorProvider["connection"], s
   const provider = new AnchorProvider(connection, dummyWallet(connection), { commitment: "confirmed" });
   const program = await loadProgram(provider);
   const out: Record<string, number> = {};
-  for (let i = 0; i < symbols.length; i += 100) {
-    const chunk = symbols.slice(i, i + 100);
-    const infos = await connection.getMultipleAccountsInfo(chunk.map((s) => indexPda(s)));
+  for (let i = 0; i < symbols.length; i += 50) {
+    const chunk = symbols.slice(i, i + 50);
+    let infos: Awaited<ReturnType<typeof connection.getMultipleAccountsInfo>>;
+    try {
+      infos = await connection.getMultipleAccountsInfo(chunk.map((s) => indexPda(s)));
+    } catch {
+      continue;
+    }
     infos.forEach((info, j) => {
       if (!info) return;
       try {

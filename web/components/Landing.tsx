@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import marketsDoc from "@/data/markets.json";
 import centroids from "@/data/centroids.json";
 import { readMarksBatch } from "@/lib/chain";
@@ -21,6 +21,22 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
   const { connection } = useConnection();
   const [marks, setMarks] = useState<Record<string, number>>({});
   const [now, setNow] = useState<number | null>(null);
+  const tapeRef = useRef<HTMLDivElement>(null);
+
+  // Ticker speed in pixels per second, so it reads the same however many markets (and however long the labels) there are.
+  useEffect(() => {
+    const el = tapeRef.current;
+    if (!el) return;
+    const PX_PER_SEC = 35;
+    const apply = () => {
+      const loop = el.scrollWidth / 2;
+      if (loop > 0) el.style.animationDuration = `${Math.round(loop / PX_PER_SEC)}s`;
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
 
   useEffect(() => {
     setNow(Date.now());
@@ -102,7 +118,7 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
       </section>
 
       <div className="tape" aria-hidden>
-        <div className="tape-track" style={{ animationDuration: `${Math.max(40, liveMarkets.length * 2.8)}s` }}>
+        <div className="tape-track" ref={tapeRef}>
           {tape.map((m, i) => {
             const c = countries.find((x) => x.iso3 === m.iso3);
             const mark = marks[m.iso3];
