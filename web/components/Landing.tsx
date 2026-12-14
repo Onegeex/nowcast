@@ -120,8 +120,8 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
 
       <section className="stats">
         <div className="stat">
-          <span>Markets live</span>
-          <strong className="num">{marketsDoc.markets.length}</strong>
+          <span>Markets live · settled on chain</span>
+          <strong className="num">{marketsDoc.markets.filter((m) => m.trading).length} · {marketsDoc.markets.filter((m) => !m.trading).length}</strong>
         </div>
         <div className="stat">
           <span>Seeded test liquidity</span>
@@ -141,7 +141,7 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
 
       <section className="section">
         <h2 className="display">Where prices hurt most</h2>
-        <p className="chart-note" style={{ marginBottom: 10 }}>Official data for context. Live tradable desks: United States, China, Argentina, Nigeria.</p>
+        <p className="chart-note" style={{ marginBottom: 10 }}>Latest official prints. Each country with a live ladder opens its desk; use the market list on any desk to search all of them.</p>
         <div className="board">
           {worst.map((c, i) => (
             <Link key={c.iso3} href={`/country/${c.iso3}`}>
