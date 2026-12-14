@@ -487,6 +487,36 @@ export async function readMarkOnly(connection: AnchorProvider["connection"], sym
   return num(indexAcc.markPrice);
 }
 
+/** Every open position the wallet holds, with each market's mark, in a handful of getMultipleAccounts calls. */
+export async function readPositionsBatch(
+  connection: AnchorProvider["connection"],
+  symbols: string[],
+  owner: PublicKey
+): Promise<{ symbol: string; position: OnchainPosition; mark: number }[]> {
+  const provider = new AnchorProvider(connection, dummyWallet(connection), { commitment: "confirmed" });
+  const program = await loadProgram(provider);
+  const out: { symbol: string; position: OnchainPosition; mark: number }[] = [];
+  const held: string[] = [];
+  const posBySymbol: Record<string, OnchainPosition> = {};
+  for (let i = 0; i < symbols.length; i += 50) {
+    const chunk = symbols.slice(i, i + 50);
+    const infos = await connection.getMultipleAccountsInfo(chunk.map((s) => positionPda(indexPda(s), owner)));
+    infos.forEach((info, j) => {
+      if (!info) return;
+      try {
+        const pos = program.coder.accounts.decode("position", info.data) as { open: boolean; size: Parameters<typeof num>[0]; collateral: Parameters<typeof num>[0]; entryPrice: Parameters<typeof num>[0] };
+        if (!pos.open) return;
+        posBySymbol[chunk[j]] = { size: num(pos.size), collateral: num(pos.collateral), entry: num(pos.entryPrice), open: true };
+        held.push(chunk[j]);
+      } catch {}
+    });
+  }
+  if (!held.length) return out;
+  const marks = await readMarksBatch(connection, held);
+  for (const s of held) if (marks[s] != null) out.push({ symbol: s, position: posBySymbol[s], mark: marks[s] });
+  return out;
+}
+
 export async function readPosition(
   connection: AnchorProvider["connection"],
   symbol: string,
