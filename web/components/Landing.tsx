@@ -27,7 +27,7 @@ export function Landing({ countries, generatedAt }: { countries: Country[]; gene
   useEffect(() => {
     const el = tapeRef.current;
     if (!el) return;
-    const PX_PER_SEC = 35;
+    const PX_PER_SEC = 90;
     const apply = () => {
       const loop = el.scrollWidth / 2;
       if (loop > 0) el.style.animationDuration = `${Math.round(loop / PX_PER_SEC)}s`;
