@@ -1,5 +1,5 @@
 {
- "note": "Official prints proposed by the oracle key and finalized after the 10-minute challenge window. Argentina, Nigeria, Russia and Ecuador had not published November 2026 by 14 Dec 2026 (Rosstat moved its November release to 16 Dec) and stay on the previous ladder.",
+ "note": "Official prints proposed by the oracle key and finalized after the 10-minute challenge window. Argentina and Nigeria had not published November 2026 by 14 Dec 2026 and stay on the previous ladder.",
  "settled": [
   {
    "symbol": "US_CPI_YOY",
@@ -130,6 +130,30 @@
    "source_url": "https://stat.fi/en/topic/prices-and-costs",
    "propose_tx": "2RMgwfzRT5QJWa2uWpYa4GqX1PfMC2n5ropAv3CoJ9c3nFcqx2UYEsbJZhY3zz9cnPsJ8hufThEekfoyiqixHmbS",
    "finalize_tx": "v4SzLJZP14phMsnezhTmm1tSLYfMKJtey8iH4Gc4NNerehacf6SiuZFKVJdJsmS2pe3zgaN8ddN4rJj7j17zFL1",
+   "next_symbol": null,
+   "next_release": null
+  },
+  {
+   "symbol": "RUS_CPI_YOY",
+   "iso3": "RUS",
+   "period": "2026-11",
+   "print_percent": 7.29,
+   "source": "Rosstat CPI, annual rate, November 2026 (released 16 Dec 2026, reported by Interfax and TASS)",
+   "source_url": "https://www.interfax.ru/business/1136080",
+   "propose_tx": "2o128uCaEUm8dt63VdP2qJcCB9HGHJy9bTYCh9td3nMAqLnFhk8aR9drbpznS34QcPZ64uDz7phCZQ9NqpziRFnu",
+   "finalize_tx": "4gB3xncwS6nEDWrW2GivhK3WJBXvQh7hVzQW7GCV1Z9NtvnnzezQDdeD2SxfGFxf2nuv6ozTcYHLM23EJGDwJRuK",
+   "next_symbol": null,
+   "next_release": null
+  },
+  {
+   "symbol": "ECU_CPI_YOY",
+   "iso3": "ECU",
+   "period": "2026-11",
+   "print_percent": 2.0,
+   "source": "INEC Ecuador IPC, variación anual, November 2026",
+   "source_url": "https://www.ecuadorencifras.gob.ec/documentos/web-inec/Inflacion/2026/noviembre/BOLETIN_TECNICO_IPC_2026_11.pdf",
+   "propose_tx": "3MZ4AU5DfCdVEYxyNs9HEnem5BEp865rSdbKcJk7hMhgWZakBhoiieBcCUqAc4dnYUYyJKymoohaRBZKqgd7y1xz",
+   "finalize_tx": "4erUPaKKmMHw9AnUTPfzNynRqxpzdrCYH9Sh1vYShnvRbWM18JiBZrT7PMfUo4aFvJareTYM3YxT412XwoB2iimS",
    "next_symbol": null,
    "next_release": null
   }
